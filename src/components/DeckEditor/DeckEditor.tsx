@@ -196,7 +196,7 @@ function EditorRoot({ className, deckId, children }: { className?: string; deckI
     return (
         <div
             {...fullScreenTargetProps}
-            className={`fs-editor flex h-full w-full flex-col bg-zinc-100 dark:bg-zinc-950 ${className ?? ""}`}
+            className={`fs-editor flex h-full w-full flex-col bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))] ${className ?? ""}`}
             data-fancy-slides-editor={deckId}
             onKeyDown={onKeyDown}
         >

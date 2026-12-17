@@ -42,11 +42,11 @@ export function ElementInspector({ element, onPatch, onDelete, onLockToggle, sli
             return <SlideSettings slide={slide} onSetTransition={onSetTransition} onSetBackground={onSetBackground} onSetLayout={onSetLayout} onSetElementAnimation={onSetElementAnimation} />;
         }
         return (
-            <div className="fs-inspector flex h-full flex-col border-l border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900">
-                <Heading as="h3" size="xs" className="!uppercase !tracking-wider !text-zinc-500">
+            <div className="fs-inspector flex h-full flex-col border-l border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))] p-4 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]">
+                <Heading as="h3" size="xs" className="!uppercase !tracking-wider !text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                     Inspector
                 </Heading>
-                <Text size="sm" className="mt-2 !text-zinc-500">
+                <Text size="sm" className="mt-2 !text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                     Select an element to edit its properties.
                 </Text>
             </div>
@@ -54,13 +54,13 @@ export function ElementInspector({ element, onPatch, onDelete, onLockToggle, sli
     }
 
     return (
-        <div className="fs-inspector flex h-full w-full flex-col border-l border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="flex items-center justify-between border-b border-zinc-200 px-3 py-2 dark:border-zinc-800">
+        <div className="fs-inspector flex h-full w-full flex-col border-l border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))] dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]">
+            <div className="flex items-center justify-between border-b border-[color:var(--fancy-border,var(--color-zinc-200))] px-3 py-2 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]">
                 <div className="flex items-center gap-2">
-                    <Heading as="h3" size="xs" className="!font-mono !uppercase !tracking-wider !text-zinc-500">
+                    <Heading as="h3" size="xs" className="!font-mono !uppercase !tracking-wider !text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                         {element.type}
                     </Heading>
-                    <Text size="xs" className="!font-mono !text-zinc-400">
+                    <Text size="xs" className="!font-mono !text-[color:var(--fancy-text-faint,var(--color-zinc-400))]">
                         #{element.id.slice(-6)}
                     </Text>
                 </div>
@@ -82,22 +82,22 @@ export function ElementInspector({ element, onPatch, onDelete, onLockToggle, sli
                     </Tabs.List>
                     <Tabs.Panels>
                         <Tabs.Panel value="style">
-                            <Card padding="md" className="!bg-white dark:!bg-zinc-950">
+                            <Card padding="md" className="!bg-white dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
                                 <StyleSection element={element} onPatch={onPatch} />
                             </Card>
                         </Tabs.Panel>
                         <Tabs.Panel value="build">
-                            <Card padding="md" className="!bg-white dark:!bg-zinc-950">
+                            <Card padding="md" className="!bg-white dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
                                 <AnimateSection animation={element.animation} onSetAnimation={onSetAnimation} isText={element.type === "text"} />
                             </Card>
                         </Tabs.Panel>
                         <Tabs.Panel value="layout">
-                            <Card padding="md" className="!bg-white dark:!bg-zinc-950">
+                            <Card padding="md" className="!bg-white dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
                                 <LayoutSection element={element} onPatch={onPatch} siblings={slide?.elements ?? []} />
                             </Card>
                         </Tabs.Panel>
                         <Tabs.Panel value="advanced">
-                            <Card padding="md" className="!bg-white dark:!bg-zinc-950">
+                            <Card padding="md" className="!bg-white dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
                                 <AdvancedSection element={element} onPatch={onPatch} />
                             </Card>
                         </Tabs.Panel>
@@ -156,13 +156,13 @@ function SlideSettings({
     const bgMode = backgroundMode(slide.background);
 
     return (
-        <div className="fs-inspector flex h-full w-full flex-col border-l border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="flex items-center justify-between border-b border-zinc-200 px-3 py-2 dark:border-zinc-800">
+        <div className="fs-inspector flex h-full w-full flex-col border-l border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))] dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]">
+            <div className="flex items-center justify-between border-b border-[color:var(--fancy-border,var(--color-zinc-200))] px-3 py-2 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]">
                 <div className="flex items-center gap-2">
-                    <Heading as="h3" size="xs" className="!font-mono !uppercase !tracking-wider !text-zinc-500">
+                    <Heading as="h3" size="xs" className="!font-mono !uppercase !tracking-wider !text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                         slide
                     </Heading>
-                    <Text size="xs" className="!font-mono !text-zinc-400">
+                    <Text size="xs" className="!font-mono !text-[color:var(--fancy-text-faint,var(--color-zinc-400))]">
                         #{slide.id.slice(-6)}
                     </Text>
                 </div>
@@ -170,9 +170,9 @@ function SlideSettings({
 
             <div className="flex-1 overflow-y-auto p-3">
                 {onSetLayout && (
-                    <Card padding="md" className="mb-3 !bg-white dark:!bg-zinc-950">
+                    <Card padding="md" className="mb-3 !bg-white dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
                         <div className="space-y-3">
-                            <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-zinc-500">
+                            <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                                 Layout
                             </Heading>
                             <Select
@@ -181,15 +181,15 @@ function SlideSettings({
                                 value={slide.layout ?? "blank"}
                                 onValueChange={(v) => onSetLayout(v as SlideLayout)}
                             />
-                            <Text size="xs" className="!text-zinc-500">
+                            <Text size="xs" className="!text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                                 The layout hint the deck commits to — carried through to the pptx export's slide layout.
                             </Text>
                         </div>
                     </Card>
                 )}
-                <Card padding="md" className="!bg-white dark:!bg-zinc-950">
+                <Card padding="md" className="!bg-white dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
                     <div className="space-y-3">
-                        <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-zinc-500">
+                        <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                             Transition
                         </Heading>
                         <Select
@@ -224,16 +224,16 @@ function SlideSettings({
                                 onChange={(e) => setTransition({ duration: parseInt(e.target.value, 10) || 400 })}
                             />
                         )}
-                        <Text size="xs" className="!text-zinc-500">
+                        <Text size="xs" className="!text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                             Entrance animation played when this slide appears in the viewer. Falls back to the theme default. Honors prefers-reduced-motion.
                         </Text>
                     </div>
                 </Card>
 
                 {onSetBackground && (
-                    <Card padding="md" className="mt-3 !bg-white dark:!bg-zinc-950">
+                    <Card padding="md" className="mt-3 !bg-white dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
                         <div className="space-y-3">
-                            <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-zinc-500">
+                            <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                                 Background
                             </Heading>
                             <Select
@@ -293,7 +293,7 @@ function SlideSettings({
                 )}
 
                 {onSetElementAnimation && (
-                    <Card padding="md" className="mt-3 !bg-white dark:!bg-zinc-950">
+                    <Card padding="md" className="mt-3 !bg-white dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
                         <BuildOrderList slide={slide} onSetElementAnimation={onSetElementAnimation} />
                     </Card>
                 )}
@@ -332,22 +332,22 @@ function BuildOrderList({
 
     return (
         <div className="space-y-2">
-            <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-zinc-500">
+            <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                 Build order
             </Heading>
             {builds.length === 0 ? (
-                <Text size="xs" className="!text-zinc-500">
+                <Text size="xs" className="!text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                     No animated elements yet. Select an element and add a build under its Build tab.
                 </Text>
             ) : (
                 builds.map((b, i) => (
                     <div key={b.element.id} className="flex items-center gap-2">
-                        <Text size="xs" className="!font-mono !text-zinc-400 w-5">{i + 1}.</Text>
+                        <Text size="xs" className="!font-mono !text-[color:var(--fancy-text-faint,var(--color-zinc-400))] w-5">{i + 1}.</Text>
                         <div className="flex-1 min-w-0">
                             <Text size="sm" className="truncate">
                                 {buildLabel(b.element)}
                             </Text>
-                            <Text size="xs" className="!font-mono !text-zinc-400">
+                            <Text size="xs" className="!font-mono !text-[color:var(--fancy-text-faint,var(--color-zinc-400))]">
                                 {b.animation.effect} · {b.animation.trigger ?? "on-click"}
                             </Text>
                         </div>
@@ -397,7 +397,7 @@ function LayoutSection({ element, onPatch, siblings }: { element: SlideElement; 
                 placeholder="https://…"
                 onChange={(e) => onPatch({ href: e.target.value || undefined } as Partial<SlideElement>)}
             />
-            <Text size="xs" className="!text-zinc-500">
+            <Text size="xs" className="!text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                 Makes the whole element a click target in the viewer (opens a new tab) and exports as a pptx hyperlink. For links inside text, use markdown <code>[label](url)</code>.
             </Text>
         </div>
@@ -408,7 +408,7 @@ function AdvancedSection({ element, onPatch }: { element: SlideElement; onPatch:
     return (
         <div className="space-y-3">
             <Input label="Element id" value={element.id} disabled />
-            <Text size="xs" className="!text-zinc-500">
+            <Text size="xs" className="!text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                 The element id is stable — agents reference elements by id.
             </Text>
             <Separator />
@@ -441,7 +441,7 @@ function AnimateSection({
     isText?: boolean;
 }) {
     if (!onSetAnimation) {
-        return <Text size="sm" className="!text-zinc-500">Build animations aren't wired up in this editor.</Text>;
+        return <Text size="sm" className="!text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">Build animations aren't wired up in this editor.</Text>;
     }
 
     const effect = animation?.effect;
@@ -521,7 +521,7 @@ function AnimateSection({
                             onCheckedChange={(v) => set({ byParagraph: v })}
                         />
                     )}
-                    <Text size="xs" className="!text-zinc-500">
+                    <Text size="xs" className="!text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                         Builds reveal in ascending order. "On click" starts a new step; "with previous" plays alongside the step's lead; "after previous" follows it. Honors prefers-reduced-motion.
                     </Text>
                 </>
@@ -547,7 +547,7 @@ function StyleSection({ element, onPatch }: { element: SlideElement; onPatch: (p
         case "embed":
             return <EmbedStyleControls element={element} onPatch={onPatch as (p: Partial<EmbedElement>) => void} />;
         default:
-            return <Text size="sm" className="!text-zinc-500">No style controls for this element type.</Text>;
+            return <Text size="sm" className="!text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">No style controls for this element type.</Text>;
     }
 }
 
@@ -661,7 +661,7 @@ function ImageStyleControls({ element, onPatch }: { element: ImageElement; onPat
             />
             <Separator />
             <div className="flex items-center justify-between">
-                <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-zinc-500">
+                <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                     Crop
                 </Heading>
                 {crop && (
@@ -674,7 +674,7 @@ function ImageStyleControls({ element, onPatch }: { element: ImageElement; onPat
             <Slider label="Y" value={crop?.y ?? 0} onValueChange={(v) => setCrop({ y: Number(v) })} min={0} max={1} step={0.01} showValue />
             <Slider label="Width" value={crop?.w ?? 1} onValueChange={(v) => setCrop({ w: Number(v) })} min={0.01} max={1} step={0.01} showValue />
             <Slider label="Height" value={crop?.h ?? 1} onValueChange={(v) => setCrop({ h: Number(v) })} min={0.01} max={1} step={0.01} showValue />
-            <Text size="xs" className="!text-zinc-500">
+            <Text size="xs" className="!text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                 Crop is a window into the source image (0..1). Width/height shrink the visible region; X/Y pan it.
             </Text>
         </div>
@@ -763,13 +763,13 @@ function ChartStyleControls({ element, onPatch }: { element: ChartElement; onPat
             {model ? (
                 <ChartModelEditor model={model} onChange={writeModel} />
             ) : (
-                <Text size="sm" className="rounded-md bg-amber-50 p-2 !text-amber-700 dark:bg-amber-950/40 dark:!text-amber-400">
+                <Text size="sm" className="rounded-md bg-[color:var(--fancy-p-warning-50,var(--color-amber-50))] p-2 !text-[color:var(--fancy-p-warning-700,var(--color-amber-700))] dark:bg-[color:var(--fancy-p-warning-950,var(--color-amber-950))]/40 dark:!text-[color:var(--fancy-p-warning-400,var(--color-amber-400))]">
                     This chart's option is too custom for the visual editor. Edit it as JSON below.
                 </Text>
             )}
 
-            <details className="rounded-md border border-zinc-200 dark:border-zinc-800">
-                <summary className="cursor-pointer select-none px-2 py-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+            <details className="rounded-md border border-[color:var(--fancy-border,var(--color-zinc-200))] dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]">
+                <summary className="cursor-pointer select-none px-2 py-1.5 text-xs font-medium text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]">
                     Advanced — edit option JSON
                 </summary>
                 <div className="p-2 pt-0">
@@ -850,7 +850,7 @@ function PieSliceEditor({ model, onChange }: { model: ChartModel; onChange: (m: 
 
     return (
         <div className="space-y-2">
-            <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-zinc-500">Slices</Heading>
+            <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">Slices</Heading>
             {slices.map((s, i) => (
                 <div key={i} className="flex items-end gap-2">
                     <div className="flex-1"><Input label={i === 0 ? "Name" : undefined} value={s.name} onChange={(e) => update(i, { name: e.target.value })} /></div>
@@ -908,7 +908,7 @@ function CartesianChartEditor({ model, onChange }: { model: ChartModel; onChange
     return (
         <div className="space-y-3">
             <div className="space-y-2">
-                <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-zinc-500">Categories</Heading>
+                <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">Categories</Heading>
                 {categories.map((c, i) => (
                     <div key={i} className="flex items-center gap-2">
                         <div className="flex-1"><Input value={c} onChange={(e) => updateCategory(i, e.target.value)} /></div>
@@ -921,9 +921,9 @@ function CartesianChartEditor({ model, onChange }: { model: ChartModel; onChange
             <Separator />
 
             <div className="space-y-3">
-                <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-zinc-500">Series</Heading>
+                <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">Series</Heading>
                 {series.map((s, si) => (
-                    <div key={si} className="space-y-2 rounded-md border border-zinc-200 p-2 dark:border-zinc-800">
+                    <div key={si} className="space-y-2 rounded-md border border-[color:var(--fancy-border,var(--color-zinc-200))] p-2 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]">
                         <div className="flex items-end gap-2">
                             <div className="flex-1"><Input label="Name" value={s.name} onChange={(e) => updateSeries(si, { name: e.target.value })} /></div>
                             <FieldLabel label="Color"><ColorPicker value={s.color ?? chartColorAt(si)} onChange={(c) => updateSeries(si, { color: c })} /></FieldLabel>
@@ -999,13 +999,13 @@ function TableStyleControls({ element, onPatch }: { element: TableElement; onPat
     return (
         <div className="space-y-3">
             <div className="space-y-2">
-                <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-zinc-500">Columns</Heading>
+                <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">Columns</Heading>
                 {columns.map((c, i) => (
                     <div key={c.key} className="flex items-center gap-2">
                         <div className="flex-1">
                             <Input value={c.label ?? c.key} onChange={(e) => setColumnLabel(i, e.target.value)} aria-label={`Column ${i + 1} label`} />
                         </div>
-                        <Text size="xs" className="!font-mono !text-zinc-400">{c.key}</Text>
+                        <Text size="xs" className="!font-mono !text-[color:var(--fancy-text-faint,var(--color-zinc-400))]">{c.key}</Text>
                         <Button size="xs" variant="ghost" color="red" icon="x" onClick={() => removeColumn(i)} aria-label="Remove column" />
                     </div>
                 ))}
@@ -1015,13 +1015,13 @@ function TableStyleControls({ element, onPatch }: { element: TableElement; onPat
             <Separator />
 
             <div className="space-y-2">
-                <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-zinc-500">Rows</Heading>
+                <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">Rows</Heading>
                 {columns.length === 0 ? (
-                    <Text size="xs" className="!text-zinc-500">Add a column to start adding rows.</Text>
+                    <Text size="xs" className="!text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">Add a column to start adding rows.</Text>
                 ) : (
                     <>
                         {rows.map((r, rowIdx) => (
-                            <div key={rowIdx} className="flex items-start gap-2 border-b border-zinc-100 pb-2 dark:border-zinc-800">
+                            <div key={rowIdx} className="flex items-start gap-2 border-b border-[color:var(--fancy-p-neutral-100,var(--color-zinc-100))] pb-2 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]">
                                 <div className="grid flex-1 grid-cols-1 gap-1">
                                     {columns.map((c) => (
                                         <Input
@@ -1040,8 +1040,8 @@ function TableStyleControls({ element, onPatch }: { element: TableElement; onPat
                 )}
             </div>
 
-            <details className="rounded-md border border-zinc-200 dark:border-zinc-800">
-                <summary className="cursor-pointer select-none px-2 py-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+            <details className="rounded-md border border-[color:var(--fancy-border,var(--color-zinc-200))] dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]">
+                <summary className="cursor-pointer select-none px-2 py-1.5 text-xs font-medium text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]">
                     Edit as JSON
                 </summary>
                 <div className="space-y-3 p-2 pt-0">
@@ -1088,7 +1088,7 @@ function EmbedStyleControls({ element, onPatch }: { element: EmbedElement; onPat
 function FieldLabel({ label, children }: { label: string; children: React.ReactNode }) {
     return (
         <label className="block">
-            <span className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">{label}</span>
+            <span className="mb-1 block text-xs font-medium text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]">{label}</span>
             {children}
         </label>
     );

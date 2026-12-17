@@ -13,8 +13,8 @@ export interface SpeakerNotesProps {
  */
 export function SpeakerNotes({ notes, onChange, placeholder }: SpeakerNotesProps) {
     return (
-        <div className="fs-notes border-t border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-950">
-            <Heading as="h3" size="xs" className="mb-1 !uppercase !tracking-wider !text-zinc-500">
+        <div className="fs-notes border-t border-[color:var(--fancy-border,var(--color-zinc-200))] bg-white p-3 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
+            <Heading as="h3" size="xs" className="mb-1 !uppercase !tracking-wider !text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                 Speaker notes
             </Heading>
             <Textarea

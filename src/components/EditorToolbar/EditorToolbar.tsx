@@ -85,7 +85,7 @@ function useToolbar(slot: string): ToolbarApi {
     return ctx;
 }
 
-const BAR = "fs-toolbar flex items-center gap-2 border-b border-zinc-200 bg-white px-4 py-2 dark:border-zinc-800 dark:bg-zinc-950";
+const BAR = "fs-toolbar flex items-center gap-2 border-b border-[color:var(--fancy-border,var(--color-zinc-200))] bg-white px-4 py-2 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]";
 
 /**
  * Top toolbar — two modes:
@@ -161,7 +161,7 @@ function TitleInput({ value, onChange }: { value: string; onChange: (t: string) 
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder="Untitled deck"
-            className="min-w-0 flex-1 max-w-xs border-0 bg-transparent px-1 text-sm font-semibold text-zinc-900 outline-none placeholder:text-zinc-400 focus:bg-zinc-50 dark:text-zinc-100 dark:focus:bg-zinc-900"
+            className="min-w-0 flex-1 max-w-xs border-0 bg-transparent px-1 text-sm font-semibold text-[color:var(--fancy-text,var(--color-zinc-900))] outline-none placeholder:text-[color:var(--fancy-text-faint,var(--color-zinc-400))] focus:bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))] dark:focus:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]"
             aria-label="Deck title"
         />
     );

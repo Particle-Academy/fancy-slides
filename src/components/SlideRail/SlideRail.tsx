@@ -54,7 +54,7 @@ export function SlideRail({
             className="fs-rail flex h-full w-full min-w-0 flex-col gap-0.5"
         >
             <div className="flex items-center justify-between gap-2 px-3 py-2">
-                <Text size="xs" weight="semibold" className="!uppercase !tracking-wider !text-zinc-500">
+                <Text size="xs" weight="semibold" className="!uppercase !tracking-wider !text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                     Slides · {slides.length}
                 </Text>
                 <Button size="xs" icon="plus" onClick={() => onAdd()} aria-label="Add slide">
@@ -92,7 +92,7 @@ export function SlideRail({
                         <ContextMenu>
                             <ContextMenu.Trigger>
                                 <div className="flex items-start gap-2">
-                                    <Text size="xs" className="!w-6 shrink-0 !pt-1 !text-right !font-mono !text-zinc-400">
+                                    <Text size="xs" className="!w-6 shrink-0 !pt-1 !text-right !font-mono !text-[color:var(--fancy-text-faint,var(--color-zinc-400))]">
                                         {i + 1}
                                     </Text>
                                     <div className="flex-1">
@@ -121,7 +121,7 @@ export function SlideRail({
                     </div>
                 ))}
                 {slides.length === 0 && (
-                    <div className="grid place-items-center rounded-md border border-dashed border-zinc-300 px-3 py-8 text-center text-xs text-zinc-500 dark:border-zinc-700">
+                    <div className="grid place-items-center rounded-md border border-dashed border-[color:var(--fancy-p-neutral-300,var(--color-zinc-300))] px-3 py-8 text-center text-xs text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))]">
                         Empty deck — add a slide to begin.
                     </div>
                 )}
