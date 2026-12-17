@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render } from "@testing-library/react";
+import { render } from "../../../test-dom";
 import ChartHost from "../chart-host";
 import type { ChartElement } from "../../../types";
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { StrictMode, useState } from "react";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "../../../test-dom";
 import type { Deck } from "../../../types";
 import { DeckEditor } from "../index";
 import { SlideViewer } from "../../SlideViewer";

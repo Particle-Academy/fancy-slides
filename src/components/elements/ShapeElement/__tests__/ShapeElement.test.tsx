@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { render } from "@testing-library/react";
+import { render } from "../../../../test-dom";
 import { ShapeElementRenderer, cornerRadius } from "../ShapeElement";
 import type { ShapeElement } from "../../../../types";
 

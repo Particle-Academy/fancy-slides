@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
-import { render, waitFor } from "@testing-library/react";
+import { render, waitFor } from "../../../test-dom";
 import { fontStack } from "../../../utils/font-stack";
 import { TextElementRenderer } from "../../../components/elements/TextElement";
 import type { ChartElement, TextElement as TextElementType } from "../../../types";

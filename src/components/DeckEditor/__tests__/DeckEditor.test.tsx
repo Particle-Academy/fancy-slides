@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "../../../test-dom";
 import type { Deck, TextElement } from "../../../types";
 import { defaultTheme } from "../../../theme/default-theme";
 import { DeckEditor, DeckEditorRail, useDeckEditor } from "../index";
