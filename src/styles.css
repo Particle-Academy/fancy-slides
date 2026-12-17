@@ -27,12 +27,12 @@
  * inline style (react-fancy's secondary-100, i.e. zinc-100); dark is set here
  * for both dark-mode conventions. Override --fs-stage-surface to re-point it. */
 :where(.dark, [data-theme="dark"]) {
-  --fs-stage-surface: var(--color-zinc-950, #09090b);
+  --fs-stage-surface: var(--color-zinc-950, var(--fancy-surface-dark,#09090b));
 }
 
 /* A light island inside a dark page. */
 :where(.light, [data-theme="light"]) {
-  --fs-stage-surface: var(--color-zinc-100, #f4f4f5);
+  --fs-stage-surface: var(--color-zinc-100, var(--fancy-surface,#f4f4f5));
 }
 
 /* Selection focus ring on elements inside the editor. */

@@ -69,4 +69,4 @@ export function zoomFromString(value: string): DeckZoom {
  * (zinc-100); `styles.css` sets the dark value under `.dark` and
  * `[data-theme="dark"]`. A host re-points it with `--fs-stage-surface`.
  */
-export const STAGE_SURFACE = "var(--fs-stage-surface, var(--color-secondary-100, #f4f4f5))";
+export const STAGE_SURFACE = "var(--fs-stage-surface, var(--color-secondary-100, var(--fancy-p-neutral-100,#f4f4f5)))";

@@ -216,7 +216,7 @@ export function DeckEditorProvider({
                 w: 0.4,
                 h: 0.4,
                 fill: shape === "line" || shape === "arrow" ? "none" : "rgba(139,92,246,0.15)",
-                stroke: "#8b5cf6",
+                stroke: "var(--fancy-p-accent-500,#8b5cf6)",
                 strokeWidth: 2,
             } as Omit<ShapeElement, "id">),
         [insertEl],

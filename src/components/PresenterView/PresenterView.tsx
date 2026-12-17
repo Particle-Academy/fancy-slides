@@ -125,8 +125,8 @@ export function PresenterView({
                 gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)",
                 width: "100%",
                 height: "100%",
-                background: "#0b1220",
-                color: "#f8fafc",
+                background: "var(--fancy-surface-dark,#0b1220)",
+                color: "var(--fancy-text-dark,#f8fafc)",
                 fontFamily: fontStack(theme.fonts?.body),
             }}
             data-fancy-slides-presenter={deck.id}

@@ -60,7 +60,7 @@ export function SlideThumbnail({
                 border: active ? "2px solid #8b5cf6" : "1px solid rgba(0,0,0,0.08)",
                 overflow: "hidden",
                 boxShadow: active ? "0 0 0 3px rgba(139, 92, 246, 0.2)" : "0 1px 2px rgba(0,0,0,0.05)",
-                background: "#ffffff",
+                background: "var(--fancy-surface,#ffffff)",
                 width,
                 height,
                 ...style,

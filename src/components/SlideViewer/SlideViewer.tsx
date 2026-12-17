@@ -289,7 +289,7 @@ export function SlideViewer({
                         padding: "4px 10px",
                         borderRadius: 999,
                         background: "rgba(15, 23, 42, 0.6)",
-                        color: "#f8fafc",
+                        color: "var(--fancy-text-dark,#f8fafc)",
                         fontSize: 12,
                         fontFamily: fontStack(theme.fonts?.mono, "mono"),
                         backdropFilter: "blur(6px)",
@@ -334,7 +334,7 @@ const NAV_BUTTON: React.CSSProperties = {
     alignItems: "center",
     justifyContent: "center",
     background: "rgba(15, 23, 42, 0.55)",
-    color: "#f8fafc",
+    color: "var(--fancy-text-dark,#f8fafc)",
     cursor: "pointer",
     backdropFilter: "blur(6px)",
     zIndex: 2,
@@ -435,10 +435,10 @@ const TRANSITION_KEYFRAMES = `
 .fs-viewer:focus-visible {
     outline-style: solid;
     outline-width: 2px;
-    outline-color: var(--fancy-focus, var(--color-blue-500, #3b82f6));
+    outline-color: var(--fancy-focus, var(--color-blue-500, var(--fancy-p-info-500,#3b82f6)));
     outline-offset: -2px;
 }
 :where(.dark, [data-theme="dark"]) .fs-viewer:focus-visible {
-    outline-color: var(--fancy-focus-dark, var(--color-blue-400, #60a5fa));
+    outline-color: var(--fancy-focus-dark, var(--color-blue-400, var(--fancy-p-info-400,#60a5fa)));
 }
 `;
