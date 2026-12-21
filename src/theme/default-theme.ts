@@ -10,7 +10,7 @@ export const defaultTheme: Theme = {
     aspectRatio: 16 / 9,
     slideWidth: 1920,
     colors: {
-        background: "var(--fancy-surface,#ffffff)",
+        background: "#ffffff",
         text: "#0f172a",
         muted: "#64748b",
         accent: "#8b5cf6",
@@ -29,7 +29,7 @@ export const darkTheme: Theme = {
     ...defaultTheme,
     name: "dark",
     colors: {
-        background: "var(--fancy-surface-dark,#0b1220)",
+        background: "#0b1220",
         text: "#f8fafc",
         muted: "#94a3b8",
         accent: "#a855f7",
@@ -42,7 +42,7 @@ export const vividTheme: Theme = {
     ...defaultTheme,
     name: "vivid",
     colors: {
-        background: "var(--fancy-surface-dark,#0f172a)",
+        background: "#0f172a",
         text: "#f8fafc",
         muted: "#cbd5e1",
         accent: "#22d3ee",

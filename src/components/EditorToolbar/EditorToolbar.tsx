@@ -85,7 +85,7 @@ function useToolbar(slot: string): ToolbarApi {
     return ctx;
 }
 
-const BAR = "fs-toolbar flex items-center gap-2 border-b border-[color:var(--fancy-border,var(--color-zinc-200))] bg-white px-4 py-2 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]";
+const BAR = "fs-toolbar flex items-center gap-2 border-b border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] px-4 py-2 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]";
 
 /**
  * Top toolbar — two modes:
@@ -304,7 +304,7 @@ function FullScreenButton() {
 function PresentButton({ onPresent }: { onPresent?: () => void }) {
     return (
         <Tooltip content="Present (F)">
-            <Button color="violet"size="sm" icon="play" onClick={onPresent}>
+            <Button color="accent" size="sm" icon="play" onClick={onPresent}>
                 Present
             </Button>
         </Tooltip>

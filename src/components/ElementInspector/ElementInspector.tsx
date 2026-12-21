@@ -67,7 +67,7 @@ export function ElementInspector({ element, onPatch, onDelete, onLockToggle, sli
                 <div className="flex items-center gap-1">
                     <Button size="xs" variant="ghost" icon={element.locked ? "lock" : "unlock"} onClick={() => onLockToggle?.(!element.locked)} aria-label={element.locked ? "Unlock" : "Lock"} />
                     {onDelete && (
-                        <Button size="xs" variant="ghost" color="red" icon="trash" onClick={onDelete} aria-label="Delete" />
+                        <Button size="xs" variant="ghost" color="danger" icon="trash" onClick={onDelete} aria-label="Delete" />
                     )}
                 </div>
             </div>
@@ -82,22 +82,22 @@ export function ElementInspector({ element, onPatch, onDelete, onLockToggle, sli
                     </Tabs.List>
                     <Tabs.Panels>
                         <Tabs.Panel value="style">
-                            <Card padding="md" className="!bg-white dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
+                            <Card padding="md" className="!bg-[color:var(--fancy-surface,var(--color-white))] dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
                                 <StyleSection element={element} onPatch={onPatch} />
                             </Card>
                         </Tabs.Panel>
                         <Tabs.Panel value="build">
-                            <Card padding="md" className="!bg-white dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
+                            <Card padding="md" className="!bg-[color:var(--fancy-surface,var(--color-white))] dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
                                 <AnimateSection animation={element.animation} onSetAnimation={onSetAnimation} isText={element.type === "text"} />
                             </Card>
                         </Tabs.Panel>
                         <Tabs.Panel value="layout">
-                            <Card padding="md" className="!bg-white dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
+                            <Card padding="md" className="!bg-[color:var(--fancy-surface,var(--color-white))] dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
                                 <LayoutSection element={element} onPatch={onPatch} siblings={slide?.elements ?? []} />
                             </Card>
                         </Tabs.Panel>
                         <Tabs.Panel value="advanced">
-                            <Card padding="md" className="!bg-white dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
+                            <Card padding="md" className="!bg-[color:var(--fancy-surface,var(--color-white))] dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
                                 <AdvancedSection element={element} onPatch={onPatch} />
                             </Card>
                         </Tabs.Panel>
@@ -170,7 +170,7 @@ function SlideSettings({
 
             <div className="flex-1 overflow-y-auto p-3">
                 {onSetLayout && (
-                    <Card padding="md" className="mb-3 !bg-white dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
+                    <Card padding="md" className="mb-3 !bg-[color:var(--fancy-surface,var(--color-white))] dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
                         <div className="space-y-3">
                             <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                                 Layout
@@ -187,7 +187,7 @@ function SlideSettings({
                         </div>
                     </Card>
                 )}
-                <Card padding="md" className="!bg-white dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
+                <Card padding="md" className="!bg-[color:var(--fancy-surface,var(--color-white))] dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
                     <div className="space-y-3">
                         <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                             Transition
@@ -231,7 +231,7 @@ function SlideSettings({
                 </Card>
 
                 {onSetBackground && (
-                    <Card padding="md" className="mt-3 !bg-white dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
+                    <Card padding="md" className="mt-3 !bg-[color:var(--fancy-surface,var(--color-white))] dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
                         <div className="space-y-3">
                             <Heading as="h4" size="xs" className="!uppercase !tracking-wider !text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                                 Background
@@ -293,7 +293,7 @@ function SlideSettings({
                 )}
 
                 {onSetElementAnimation && (
-                    <Card padding="md" className="mt-3 !bg-white dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
+                    <Card padding="md" className="mt-3 !bg-[color:var(--fancy-surface,var(--color-white))] dark:!bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
                         <BuildOrderList slide={slide} onSetElementAnimation={onSetElementAnimation} />
                     </Card>
                 )}
@@ -855,7 +855,7 @@ function PieSliceEditor({ model, onChange }: { model: ChartModel; onChange: (m: 
                 <div key={i} className="flex items-end gap-2">
                     <div className="flex-1"><Input label={i === 0 ? "Name" : undefined} value={s.name} onChange={(e) => update(i, { name: e.target.value })} /></div>
                     <div className="w-20"><Input label={i === 0 ? "Value" : undefined} type="number" value={String(s.value)} onChange={(e) => update(i, { value: parseFloat(e.target.value) || 0 })} /></div>
-                    <Button size="xs" variant="ghost" color="red" icon="x" onClick={() => remove(i)} aria-label="Remove slice" />
+                    <Button size="xs" variant="ghost" color="danger" icon="x" onClick={() => remove(i)} aria-label="Remove slice" />
                 </div>
             ))}
             <Button size="xs" variant="ghost" icon="plus" onClick={add}>Add slice</Button>
@@ -912,7 +912,7 @@ function CartesianChartEditor({ model, onChange }: { model: ChartModel; onChange
                 {categories.map((c, i) => (
                     <div key={i} className="flex items-center gap-2">
                         <div className="flex-1"><Input value={c} onChange={(e) => updateCategory(i, e.target.value)} /></div>
-                        <Button size="xs" variant="ghost" color="red" icon="x" onClick={() => removeCategory(i)} aria-label="Remove category" />
+                        <Button size="xs" variant="ghost" color="danger" icon="x" onClick={() => removeCategory(i)} aria-label="Remove category" />
                     </div>
                 ))}
                 <Button size="xs" variant="ghost" icon="plus" onClick={addCategory}>Add category</Button>
@@ -927,7 +927,7 @@ function CartesianChartEditor({ model, onChange }: { model: ChartModel; onChange
                         <div className="flex items-end gap-2">
                             <div className="flex-1"><Input label="Name" value={s.name} onChange={(e) => updateSeries(si, { name: e.target.value })} /></div>
                             <FieldLabel label="Color"><ColorPicker value={s.color ?? chartColorAt(si)} onChange={(c) => updateSeries(si, { color: c })} /></FieldLabel>
-                            <Button size="xs" variant="ghost" color="red" icon="x" onClick={() => removeSeries(si)} aria-label="Remove series" />
+                            <Button size="xs" variant="ghost" color="danger" icon="x" onClick={() => removeSeries(si)} aria-label="Remove series" />
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                             {categories.map((c, ci) => (
@@ -1006,7 +1006,7 @@ function TableStyleControls({ element, onPatch }: { element: TableElement; onPat
                             <Input value={c.label ?? c.key} onChange={(e) => setColumnLabel(i, e.target.value)} aria-label={`Column ${i + 1} label`} />
                         </div>
                         <Text size="xs" className="!font-mono !text-[color:var(--fancy-text-faint,var(--color-zinc-400))]">{c.key}</Text>
-                        <Button size="xs" variant="ghost" color="red" icon="x" onClick={() => removeColumn(i)} aria-label="Remove column" />
+                        <Button size="xs" variant="ghost" color="danger" icon="x" onClick={() => removeColumn(i)} aria-label="Remove column" />
                     </div>
                 ))}
                 <Button size="xs" variant="ghost" icon="plus" onClick={addColumn}>Add column</Button>
@@ -1032,7 +1032,7 @@ function TableStyleControls({ element, onPatch }: { element: TableElement; onPat
                                         />
                                     ))}
                                 </div>
-                                <Button size="xs" variant="ghost" color="red" icon="x" onClick={() => removeRow(rowIdx)} aria-label="Remove row" />
+                                <Button size="xs" variant="ghost" color="danger" icon="x" onClick={() => removeRow(rowIdx)} aria-label="Remove row" />
                             </div>
                         ))}
                         <Button size="xs" variant="ghost" icon="plus" onClick={addRow}>Add row</Button>

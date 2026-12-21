@@ -126,7 +126,7 @@ export function TextElementRenderer({
                         height: 100%; display: flex; flex-direction: column; overflow: hidden;
                     }
                     [data-fs-edit-scope="${editScope}"] [data-react-fancy-editor-toolbar] {
-                        background: rgba(244,244,245,0.85); border-radius: 6px 6px 0 0;
+                        background: color-mix(in srgb, var(--fancy-surface-muted,#f4f4f5) 85%, transparent); border-radius: 6px 6px 0 0;
                         padding: 2px 4px;
                     }
                     [data-fs-edit-scope="${editScope}"] [data-react-fancy-editor-content] {

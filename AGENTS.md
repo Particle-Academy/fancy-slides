@@ -15,7 +15,7 @@ import "@particle-academy/fancy-slides/styles.css";
 ```
 
 - **Peers:** `react ^19`, `react-dom ^19`, `@particle-academy/react-fancy`
-  (`>=5.61.1 <7.0.0`).
+  (`>=6.33.0 <7.0.0`).
 - **Optional peers**, only if decks use those element types:
   `@particle-academy/fancy-echarts` (`chart`), `@particle-academy/fancy-code`
   (`code`).

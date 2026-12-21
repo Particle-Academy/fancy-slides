@@ -28,7 +28,7 @@ const Loading = ({ label }: { label: string }) => (
             placeItems: "center",
             width: "100%",
             height: "100%",
-            color: "rgba(0,0,0,0.4)",
+            color: "var(--fancy-text-muted,rgba(0,0,0,0.4))",
             fontSize: 12,
             fontFamily: "ui-sans-serif, system-ui, sans-serif",
         }}

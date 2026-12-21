@@ -57,9 +57,9 @@ export function SlideThumbnail({
             style={{
                 cursor: onClick ? "pointer" : "default",
                 borderRadius: 6,
-                border: active ? "2px solid #8b5cf6" : "1px solid rgba(0,0,0,0.08)",
+                border: active ? "2px solid var(--fancy-p-accent-500,#8b5cf6)" : "1px solid rgba(0,0,0,0.08)",
                 overflow: "hidden",
-                boxShadow: active ? "0 0 0 3px rgba(139, 92, 246, 0.2)" : "0 1px 2px rgba(0,0,0,0.05)",
+                boxShadow: active ? "0 0 0 3px color-mix(in srgb, var(--fancy-p-accent-500,#8b5cf6) 20%, transparent)" : "0 1px 2px rgba(0,0,0,0.05)",
                 background: "var(--fancy-surface,#ffffff)",
                 width,
                 height,

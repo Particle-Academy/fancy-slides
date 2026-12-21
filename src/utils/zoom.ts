@@ -65,8 +65,7 @@ export function zoomFromString(value: string): DeckZoom {
 /**
  * The surround a slide sits on — the letterbox in the viewer, the canvas in the
  * editor. It belongs to the HOST, not the deck: the slide paints its own
- * background on top. Light falls back to react-fancy's secondary surface
- * (zinc-100); `styles.css` sets the dark value under `.dark` and
+ * background on top. Light reads the kit's `--fancy-surface-muted` (zinc-100); `styles.css` sets the dark value under `.dark` and
  * `[data-theme="dark"]`. A host re-points it with `--fs-stage-surface`.
  */
-export const STAGE_SURFACE = "var(--fs-stage-surface, var(--color-secondary-100, var(--fancy-p-neutral-100,#f4f4f5)))";
+export const STAGE_SURFACE = "var(--fs-stage-surface, var(--fancy-surface-muted, var(--color-secondary-100, #f4f4f5)))";

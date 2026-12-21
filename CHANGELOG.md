@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-21
+
 ### Security
 
 - Patch the cross-spawn development dependency tree for GHSA-ghv9-86vm-4v8m on Windows; the published package is unchanged.
@@ -11,6 +13,10 @@
 ### Changed
 
 - **Chrome colours read the kit-wide `--fancy-*` tokens.** Hex colours in this package's own chrome (panels, borders, text, focus and selection) now resolve through react-fancy's semantic roles (`--fancy-surface`, `--fancy-text-muted`, `--fancy-border-dark`, ...) or a `--fancy-p-*` primitive, with the same hex as the fallback. Package-local variables keep working and still win when set. **Nothing to do:** with no token set, every colour is unchanged. Document content, data colours and colours handed to a canvas or editor engine stay literal.
+- **The rest of the interface reads the tokens too.** The presenter's text, borders, notes panel and buttons; the viewer's counter and arrows; the selection outline, drop line and active thumbnail; the text element's toolbar; white panels (`--fancy-surface`); and the surround a slide sits on, which now reads `--fancy-surface-muted` in light and `--fancy-p-neutral-950` in dark ahead of Tailwind's palette. `--fs-stage-surface` still wins over both. **Nothing to do:** with no token set, every colour is unchanged.
+- **Built-in colour props are react-fancy intents:** Delete / Remove buttons and the unreadable-deck notice are `danger`, Present is `accent`. They paint the same red and violet until a theme sets `--fancy-p-danger-*` or `--fancy-p-accent-*`.
+- **Requires react-fancy 6.33.0 or newer** (`>=6.33.0 <7.0.0`, was `>=5.61.1`), the release that added those intents. **To do:** update `@particle-academy/react-fancy` with this package.
+- Deck data holds no token: the built-in deck themes, a new shape's stroke, chart presets and table defaults are plain colours, because a deck is saved, exported and read as hex.
 - **Palette colour classes read `--fancy-*` tokens.** Each class became the react-fancy semantic role whose default it already was (`--fancy-text-muted`, `--fancy-surface-dark`, ...) or the tier-1 primitive for its step (`--fancy-p-neutral-200`, added in react-fancy). The fallback is the exact colour the class painted. **Nothing to do:** with no token set, nothing changes. Set the tokens to retheme this package along with the rest of the kit.
 - Use Vitest, jsdom and a local React createRoot/act test harness; remove testing-library development dependencies without changing assertions or test counts.
 

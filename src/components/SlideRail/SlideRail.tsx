@@ -85,7 +85,7 @@ export function SlideRail({
                         style={{
                             position: "relative",
                             paddingTop: dragOver === slide.id ? 3 : 0,
-                            borderTop: dragOver === slide.id ? "2px solid #8b5cf6" : undefined,
+                            borderTop: dragOver === slide.id ? "2px solid var(--fancy-p-accent-500,#8b5cf6)" : undefined,
                             transition: "padding 80ms ease",
                         }}
                     >

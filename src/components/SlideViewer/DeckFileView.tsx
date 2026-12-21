@@ -25,7 +25,7 @@ export function DeckFileView({ document, filename, frameProps }: DeckFileViewPro
 
     // A reader that returned something else would otherwise draw an empty frame.
     if (!deck || !Array.isArray(deck.slides)) {
-        return <Callout color="red">{filename ?? "This file"} did not read as a deck.</Callout>;
+        return <Callout color="danger">{filename ?? "This file"} did not read as a deck.</Callout>;
     }
 
     return <SlideViewer deck={deck as Deck} frameProps={frameProps} />;

@@ -194,7 +194,7 @@ export function PresenterView({
                                 placeItems: "center",
                                 aspectRatio: String(theme.aspectRatio ?? 16 / 9),
                                 borderRadius: 6,
-                                border: "1px dashed rgba(255,255,255,0.2)",
+                                border: "1px dashed var(--fancy-border-dark,rgba(255,255,255,0.2))",
                                 color: MUTED_FG,
                                 fontSize: 13,
                             }}
@@ -210,8 +210,8 @@ export function PresenterView({
                             marginTop: 8,
                             flex: 1,
                             overflow: "auto",
-                            background: "rgba(255,255,255,0.04)",
-                            border: "1px solid rgba(255,255,255,0.08)",
+                            background: "var(--fancy-surface-muted-dark,rgba(255,255,255,0.04))",
+                            border: "1px solid var(--fancy-border-dark,rgba(255,255,255,0.08))",
                             borderRadius: 6,
                             padding: 12,
                             fontFamily: fontStack(theme.fonts?.body),
@@ -219,7 +219,7 @@ export function PresenterView({
                             lineHeight: 1.5,
                             whiteSpace: "pre-wrap",
                             wordBreak: "break-word",
-                            color: "rgba(248,250,252,0.92)",
+                            color: "var(--fancy-text-dark,rgba(248,250,252,0.92))",
                             margin: 0,
                         }}
                     >
@@ -241,9 +241,9 @@ export function PresenterView({
                     alignItems: "center",
                     gap: 24,
                     padding: "12px 24px",
-                    borderTop: "1px solid rgba(255,255,255,0.1)",
+                    borderTop: "1px solid var(--fancy-border-dark,rgba(255,255,255,0.1))",
                     fontSize: 13,
-                    color: "rgba(248,250,252,0.7)",
+                    color: "var(--fancy-text-soft-dark,rgba(248,250,252,0.7))",
                     fontFamily: fontStack(theme.fonts?.mono, "mono"),
                 }}
             >
@@ -270,7 +270,7 @@ export function PresenterView({
  * the lowest that stays AA here: the 40% and 35% this replaced measured 3.7:1
  * and 3.2:1 (axe color-contrast).
  */
-const MUTED_FG = "rgba(248,250,252,0.6)";
+const MUTED_FG = "var(--fancy-text-muted-dark,rgba(248,250,252,0.6))";
 
 function SectionLabel({ children }: { children: ReactNode }) {
     return (
@@ -279,7 +279,7 @@ function SectionLabel({ children }: { children: ReactNode }) {
                 fontSize: 10,
                 textTransform: "uppercase",
                 letterSpacing: "0.08em",
-                color: "rgba(248,250,252,0.5)",
+                color: "var(--fancy-text-muted-dark,rgba(248,250,252,0.5))",
                 fontWeight: 600,
             }}
         >
@@ -301,7 +301,7 @@ function StatusChip({ label, children }: { label: string; children: ReactNode })
             >
                 {label}
             </span>
-            <span style={{ color: "rgba(248,250,252,0.92)", fontWeight: 600 }}>{children}</span>
+            <span style={{ color: "var(--fancy-text-dark,rgba(248,250,252,0.92))", fontWeight: 600 }}>{children}</span>
         </div>
     );
 }
@@ -314,9 +314,9 @@ function NavButton({ onClick, disabled, children }: { onClick: () => void; disab
             style={{
                 padding: "4px 10px",
                 borderRadius: 6,
-                background: "rgba(255,255,255,0.08)",
-                border: "1px solid rgba(255,255,255,0.15)",
-                color: "rgba(248,250,252,0.92)",
+                background: "var(--fancy-surface-muted-dark,rgba(255,255,255,0.08))",
+                border: "1px solid var(--fancy-border-dark,rgba(255,255,255,0.15))",
+                color: "var(--fancy-text-dark,rgba(248,250,252,0.92))",
                 cursor: disabled ? "not-allowed" : "pointer",
                 opacity: disabled ? 0.4 : 1,
                 fontSize: 13,

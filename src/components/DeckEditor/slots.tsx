@@ -64,7 +64,7 @@ export function DeckEditorRail({ className, style }: DeckEditorRailProps) {
     const { deck, ops, slideId, setSlideId, renderElement } = useDeckEditor();
     return (
         <div
-            className={`w-56 shrink-0 overflow-y-auto border-r border-[color:var(--fancy-border,var(--color-zinc-200))] bg-white dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]${className ? ` ${className}` : ""}`}
+            className={`w-56 shrink-0 overflow-y-auto border-r border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]${className ? ` ${className}` : ""}`}
             style={style}
         >
             <SlideRail
@@ -175,7 +175,7 @@ export function DeckEditorCanvas({ className, style }: DeckEditorCanvasProps) {
                     />
                 </div>
             ) : (
-                <div className="grid place-items-center rounded-lg border border-dashed border-[color:var(--fancy-p-neutral-300,var(--color-zinc-300))] bg-white px-12 py-24 text-sm text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
+                <div className="grid place-items-center rounded-lg border border-dashed border-[color:var(--fancy-p-neutral-300,var(--color-zinc-300))] bg-[color:var(--fancy-surface,var(--color-white))] px-12 py-24 text-sm text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
                     Add a slide to start editing.
                 </div>
             )}
@@ -242,7 +242,7 @@ export interface DeckEditorStatusBarProps {
 export function DeckEditorStatusBar({ className, style, children }: DeckEditorStatusBarProps) {
     const ctx = useDeckEditor();
     const { deck, slideId, slide, selectedElement } = ctx;
-    const cls = `fs-statusbar flex items-center gap-3 border-t border-[color:var(--fancy-border,var(--color-zinc-200))] bg-white px-4 py-1.5 text-xs text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]${className ? ` ${className}` : ""}`;
+    const cls = `fs-statusbar flex items-center gap-3 border-t border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] px-4 py-1.5 text-xs text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]${className ? ` ${className}` : ""}`;
 
     if (children !== undefined) {
         return (

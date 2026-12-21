@@ -288,7 +288,7 @@ export function SlideViewer({
                         right: 16,
                         padding: "4px 10px",
                         borderRadius: 999,
-                        background: "rgba(15, 23, 42, 0.6)",
+                        background: "color-mix(in srgb, var(--fancy-surface-dark,#0f172a) 60%, transparent)",
                         color: "var(--fancy-text-dark,#f8fafc)",
                         fontSize: 12,
                         fontFamily: fontStack(theme.fonts?.mono, "mono"),
@@ -333,7 +333,7 @@ const NAV_BUTTON: React.CSSProperties = {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    background: "rgba(15, 23, 42, 0.55)",
+    background: "color-mix(in srgb, var(--fancy-surface-dark,#0f172a) 55%, transparent)",
     color: "var(--fancy-text-dark,#f8fafc)",
     cursor: "pointer",
     backdropFilter: "blur(6px)",
@@ -430,7 +430,7 @@ const TRANSITION_KEYFRAMES = `
 }
 .fs-viewer .fs-nav { opacity: 0; transition: opacity 150ms ease; }
 .fs-viewer:hover .fs-nav, .fs-viewer .fs-nav:focus-visible { opacity: 1; }
-.fs-viewer .fs-nav:hover { background: rgba(15, 23, 42, 0.75) !important; }
+.fs-viewer .fs-nav:hover { background: color-mix(in srgb, var(--fancy-surface-dark,#0f172a) 75%, transparent) !important; }
 @media (hover: none) { .fs-viewer .fs-nav { opacity: 1; } }
 .fs-viewer:focus-visible {
     outline-style: solid;

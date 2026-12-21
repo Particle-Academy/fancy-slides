@@ -346,7 +346,7 @@ function SlideElementHost({
         transform: element.rotation ? `rotate(${element.rotation}deg)` : undefined,
         transformOrigin: "center center",
         zIndex: element.z ?? "auto",
-        outline: selected ? "2px solid #8b5cf6" : undefined,
+        outline: selected ? "2px solid var(--fancy-p-accent-500,#8b5cf6)" : undefined,
         outlineOffset: selected ? 2 : undefined,
         cursor: canMove ? "move" : interactive ? "pointer" : "default",
         touchAction: canMove ? "none" : undefined,

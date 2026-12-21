@@ -5,3 +5,8 @@ declare module "*?raw" {
     const content: string;
     export default content;
 }
+
+/** Vite's glob import, in the one form the source scan in the tests uses. */
+interface ImportMeta {
+    glob(pattern: string, options: { query: "?raw"; import: "default"; eager: true }): Record<string, string>;
+}
