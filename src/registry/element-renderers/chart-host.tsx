@@ -53,7 +53,9 @@ export default function ChartHost({ element }: { element: ChartElement; slideWid
     // passed into the lazily-loaded inner. If the slide background reads as dark
     // and the chart doesn't pin a theme, fall back to echarts' built-in "dark".
     const isDarkSlide = useIsDarkSlide();
-    const theme = element.chartTheme ?? (isDarkSlide ? "dark" : undefined);
+    // Otherwise pin the default: omitted, fancy-echarts follows the PAGE (its dark
+    // mode, its `--fancy-*` tokens), and a slide's chart is the deck's.
+    const theme = element.chartTheme ?? (isDarkSlide ? "dark" : "default");
     warnAboutUnplottableOption(element);
     return (
         <Suspense fallback={null}>

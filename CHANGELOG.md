@@ -30,6 +30,7 @@
 
 ### Fixed
 
+- **A chart on a light slide no longer follows the page around it.** It is drawn with ECharts' default theme unless the element sets `chartTheme`. Before, on a machine set to dark mode it got ECharts' dark theme, light labels on a light slide; and with fancy-echarts 6.4 it would also have taken the host's `--fancy-*` tokens. **This is the one visible change with no token set**, and only on a dark-mode machine. Nothing to do.
 - **README:** the Human+ section named bridge tools that do not exist (`deck_add_slide`, `slide_add_element`); it now names the real ones (`slide_add`, `element_add`) and the bridge, `registerSlidesBridge`. It also linked `docs/human-plus.md`, which is not in the repo; it now links `AGENTS.md`.
 
 ## [0.25.2] - 2026-11-13
