@@ -8,7 +8,9 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { act, cleanup, render } from "../../test-dom";
+import { Badge } from "@particle-academy/react-fancy";
 import { DeckEditorProvider, useDeckEditor } from "../../components/DeckEditor";
+import { EditorToolbar } from "../../components/EditorToolbar";
 import { PresenterView } from "../../components/PresenterView/PresenterView";
 import { SlideThumbnail } from "../../components/SlideThumbnail/SlideThumbnail";
 import { SlideViewer } from "../../components/SlideViewer/SlideViewer";
@@ -69,6 +71,30 @@ describe("interface", () => {
         expect(resolve(css, { "--fancy-p-accent-500": "ACCENT" })).toContain("2px solid ACCENT");
     });
 
+    it("theme picker badge: the released zinc badge with no token, and every colour has a token", () => {
+        const { container } = render(<EditorToolbar themeName="midnight" />);
+        const badge = [...container.querySelectorAll("[data-react-fancy-badge]")].find((b) => b.textContent === "midnight")!;
+        const released = render(<Badge size="sm" color="zinc" />).container.querySelector("[data-react-fancy-badge]")!;
+        // A class's colour as the page resolves it: "bg-zinc-100" and an unset token over zinc-100 are the same.
+        const paint = (el: Element, tokens?: Record<string, string>) =>
+            [...el.classList]
+                .map((c) => c.replace("[color:", "").replace("]", ""))
+                .map((c) => (c.includes("var(") ? resolve(c, { ...ZINC, ...tokens }) : c))
+                .sort();
+        const ZINC = Object.fromEntries([100, 300, 700, 900].map((n) => ["--color-zinc-" + n, "zinc-" + n]));
+        expect(paint(released)).toContain("bg-zinc-100");
+        expect(paint(badge)).toEqual(paint(released));
+
+        const themed = paint(badge, {
+            "--fancy-surface-muted": "A",
+            "--fancy-text-soft": "B",
+            "--fancy-surface-dark": "C",
+            "--fancy-text-soft-dark": "D",
+        });
+        expect(themed).toEqual(expect.arrayContaining(["bg-A", "text-B", "dark:bg-C/30", "dark:text-D"]));
+        expect(themed.join(" ")).not.toContain("zinc");
+    });
+
     it("stage surround: a token beats Tailwind's palette, and --fs-stage-surface beats both", () => {
         const tailwind = { "--color-secondary-100": "ZINC" };
         expect(resolve(STAGE_SURFACE)).toBe("#f4f4f5");
@@ -126,7 +152,6 @@ const ALLOWED: Array<[file: string, literal: RegExp, why: string]> = [
     ["components/elements/ShapeElement/ShapeElement.tsx", /element\.fill \?\? "[^"]*"|colors\?\.accent \?\? "[^"]*"/g, "a shape's default: deck data"],
     ["components/Slide/Slide.tsx", /colors\?\.background \?\? "#ffffff"/g, "a slide's default background: deck data"],
     ["components/ElementInspector/ElementInspector.tsx", /\?\? "[^"]*"/g, "the value a control edits: deck data"],
-    ["components/EditorToolbar/EditorToolbar.tsx", /<Badge size="sm" color="zinc">/g, "a neutral badge: react-fancy has no neutral intent"],
     ["components/SlideViewer/SlideViewer.tsx", /blanked \? "#000000"/g, "a blanked screen is black"],
     ["components/SlideThumbnail/SlideThumbnail.tsx", /1px solid rgba\(0,0,0,0\.08\)/g, "a hairline that works on a light or a dark rail"],
     ["*", /0 [\d.]+px [\d.]+px rgba\(0,0,0,[\d.]+\)/g, "shadows"],

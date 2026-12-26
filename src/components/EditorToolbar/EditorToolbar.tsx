@@ -85,6 +85,8 @@ function useToolbar(slot: string): ToolbarApi {
     return ctx;
 }
 
+/** The neutral soft Badge, its colours read from tokens: react-fancy has no neutral intent to pass. */
+const THEME_BADGE = "bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]/30 dark:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]";
 const BAR = "fs-toolbar flex items-center gap-2 border-b border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] px-4 py-2 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]";
 
 /**
@@ -237,7 +239,7 @@ function ThemePicker({ themeName, themes, onApply }: { themeName?: string; theme
         <Dropdown>
             <Dropdown.Trigger>
                 <Button variant="ghost"size="sm" iconTrailing="chevron-down">
-                    <Badge size="sm" color="zinc">{themeName ?? "default"}</Badge>
+                    <Badge size="sm" className={THEME_BADGE}>{themeName ?? "default"}</Badge>
                     <span className="ml-2">Theme</span>
                 </Button>
             </Dropdown.Trigger>

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **The toolbar's theme-name badge reads the kit's tokens** (`--fancy-surface-muted`, `--fancy-text-soft`, and their `-dark` pairs). It was the last interface colour that stayed fixed. **Nothing to do:** with no token set, it looks exactly as before.
+
 ## [0.26.0] - 2026-12-21
 
 ### Security
