@@ -32,6 +32,15 @@ export function normalizeSlideMarkdown(md: string): string {
     return md
         .replace(/\r\n/g, "\n")
         .replace(/\n{2,}/g, "\n")
-        .replace(/[ \t]+$/gm, "")
+        .split("\n")
+        .map(withoutTrailingBlanks)
+        .join("\n")
         .trim();
+}
+
+/** A loop, not `/[ \t]+$/`: that pattern is slow on a long run of spaces in the middle of a line. */
+function withoutTrailingBlanks(line: string): string {
+    let end = line.length;
+    while (end > 0 && (line[end - 1] === " " || line[end - 1] === "\t")) end--;
+    return line.slice(0, end);
 }
