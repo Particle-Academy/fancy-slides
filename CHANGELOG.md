@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-30
+
 ### Security
 
 - **An element's `href` is checked before it becomes a link.** `http`, `https`, `mailto`, `tel` and addresses without a scheme are links. Anything else, such as `javascript:`, is drawn without a link, and so is an address with a control character in it or a space in front. The element itself is still drawn, and the inspector says why the link is missing. **To do:** nothing, unless a deck uses another scheme on purpose; that link is no longer clickable.
