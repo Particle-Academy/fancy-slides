@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.28.1] - 2026-12-30
+
 ### Fixed
 
 - **Borders that say `dotted` are drawn dotted, and table borders that say `dashed` or `dotted` are no longer
