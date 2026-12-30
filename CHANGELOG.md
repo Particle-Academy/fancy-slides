@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- **Borders that say `dotted` are drawn dotted, and table borders that say `dashed` or `dotted` are no longer
+  solid.** The readers of dark-slide return these words. Nothing to do.
 - Editing a text box with a very long run of spaces in the middle of a line no longer holds the page. Nothing to do.
 
 ### Changed

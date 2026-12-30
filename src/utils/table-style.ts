@@ -106,7 +106,7 @@ function rule(value: unknown): CellRule | null {
     return {
         color: typeof value.color === "string" ? value.color : DEFAULT_BORDER_COLOR,
         width,
-        style: value.style === "dash" || value.style === "dot" ? value.style : "solid",
+        style: value.style === "dash" || value.style === "dashed" ? "dash" : value.style === "dot" || value.style === "dotted" ? "dot" : "solid",
     };
 }
 

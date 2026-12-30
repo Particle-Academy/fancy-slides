@@ -48,7 +48,7 @@ export function statedInsets(style: TextStyle, u: Units): Insets | null {
 /** The CSS border style nearest to a DrawingML dash name. */
 export function dashStyle(name: string | undefined): "solid" | "dashed" | "dotted" {
     if (name === undefined || name === "solid") return "solid";
-    return name === "dot" || name === "sysDot" ? "dotted" : "dashed";
+    return name === "dot" || name === "sysDot" || name === "dotted" ? "dotted" : "dashed";
 }
 
 /**

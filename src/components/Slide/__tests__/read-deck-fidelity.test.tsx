@@ -41,6 +41,10 @@ describe("a text box", () => {
         expect(style.outlineOffset).toBe("-2px");
     });
 
+    it.each([["dotted", "dotted"], ["dot", "dotted"], ["sysDot", "dotted"], ["dashed", "dashed"], ["dash", "dashed"], ["solid", "solid"]])("draws an outline that says %s as %s", (word, drawn) => {
+        expect(box({ border: { width: 8, color: "#dc2626", style: word } }).style.outline).toBe(`4px ${drawn} #dc2626`);
+    });
+
     it.each([["none"], [false as const]])("draws no fill for %j", (fill) => {
         expect(box({ fill }).style.background).toBe("transparent");
     });
@@ -158,6 +162,11 @@ describe("a table", () => {
         expect([style.borderRight, style.borderBottom]).toEqual(["2px dashed rgb(0, 255, 0)", "2px dashed rgb(0, 255, 0)"]);
         expect(cell(container, "tm").style.borderBottom).toBe("3px dotted rgb(0, 0, 255)");
         expect(cell(container, "bm").style.borderLeftStyle).toBe("none");
+    });
+
+    it.each([["dashed", "dashed"], ["dotted", "dotted"], ["solid", "solid"]])("draws a rule that says %s", (word, drawn) => {
+        const container = table({ style: { header: false, borders: { inner: { width: 4, color: "#00ff00", style: word } } }, rows: [{ a: "tl", b: "tm", c: "tr" }] } as Partial<TableElement>);
+        expect(cell(container, "tl").style.borderRight).toBe(`2px ${drawn} rgb(0, 255, 0)`);
     });
 
     it("fills its box, whatever stylesheet the page has", () => {

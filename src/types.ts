@@ -204,7 +204,7 @@ export interface TextStyle {
     fill?: string | false;
     /** Corner radius of the box, px at the design width. Not used for a shape's label. */
     radius?: number;
-    /** Outline of the box: `style` is `"solid"` or a dash name such as `"dash"` or `"sysDot"`. Not used for a shape's label. */
+    /** Outline of the box: `style` is `"solid"` or a dash name such as `"dashed"`, `"dotted"` or `"sysDot"`. Not used for a shape's label. */
     border?: { width?: number; color?: string; style?: string };
     /** Room between the box's edge and the text, px at the design width. */
     padding?: number | { left?: number; right?: number; top?: number; bottom?: number };
@@ -279,7 +279,7 @@ export interface TableCellStyle {
     borders?: false | TableBorders;
 }
 
-/** One rule: `width` in design px, `style` `"solid"`, `"dash"` or `"dot"`. */
+/** One rule: `width` in design px, `style` `"solid"`, `"dashed"` (or `"dash"`), `"dotted"` (or `"dot"`). */
 export interface TableRule {
     color?: string;
     width?: number;
