@@ -47,6 +47,8 @@ export default function TableHost({ element }: { element: TableElement }) {
     const widths = columnWidths(columns);
     const cellRows = rows.map((row) => tableCells(row, columns));
     const spans = cellSpans(cellRows, columns);
+    // A merged cell cannot carry the width of one column, so the columns do.
+    const merged = spans.some((row) => row.some((span) => span === null));
     const last = { col: columns.length - 1, row: rows.length - 1 };
     const height = (row: unknown, header: boolean) => {
         const h = rowHeight(element, row, header);
@@ -56,8 +58,15 @@ export default function TableHost({ element }: { element: TableElement }) {
     return (
         // Fits its frame; never a scroll box. A scroll box clipped the last row
         // behind a scrollbar on a slide, which has no way to scroll.
-        <div style={{ width: "100%", height: "100%", overflow: "hidden" }}>
+        <div style={{ width: "100%", height: "100%", overflow: "hidden" }} data-fancy-slides-table="">
             <Table className="w-full">
+                {merged && widths.some((w) => w !== undefined) && (
+                    <colgroup>
+                        {columns.map((c, i) => (
+                            <col key={c.key} style={{ width: widths[i] }} />
+                        ))}
+                    </colgroup>
+                )}
                 {hasHeader && (
                     <Table.Head>
                         <Table.Row style={height(undefined, true)}>

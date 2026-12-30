@@ -15,11 +15,15 @@
 
 ### Changed
 
+- **BREAKING: `verticalAlign` works on markdown and HTML text.** The lines of such an element used to spread out over the whole box, so top, middle and bottom looked the same. Now they stand together, at the top unless `verticalAlign` says otherwise, as in the pptx file. **To do:** look at markdown text elements that are taller than their text. If you want the words lower, set `verticalAlign: "middle"` or `"bottom"`; if you want space between the lines, set `spaceBefore` or `spaceAfter`.
 - **Text that states a `lineHeight` gets that line height in markdown too.** It was ignored there. **To do:** if a markdown text looks too tight or too loose now, change its `lineHeight`; text without one is unchanged.
 - **Table borders replace each other whole,** from table to header or body to row to cell, as in the pptx file. A border set on a cell no longer takes a missing width or colour from the layer behind it. **To do:** give such a border its width and colour.
 
 ### Fixed
 
+- **A table fills its box without Tailwind too.** The width came from a Tailwind class only; it is now in this package's stylesheet. Merged cells keep the column widths the table states.
+- **A table row given as `{ cells, height }` is read,** with its cells keyed or in order, as dark-slide reads it. Its cells were empty.
+- **A blank line in markdown text has the height of a line.**
 - **A rotated element keeps its angle during and after a build animation.** It turned upright.
 
 ## [0.27.0] - 2026-12-26

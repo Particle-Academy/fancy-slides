@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { render } from "../../../test-dom";
+import css from "../../../styles.css?raw";
 import { Slide } from "../Slide";
+import { TextElementRenderer } from "../../elements/TextElement";
 import { BUILD_KEYFRAMES } from "../builds-style";
 import { SlideContext } from "../slide-context";
 import TableHost from "../../../registry/element-renderers/table-host";
+import { tableRowsAsRecords } from "../../../utils/table-rows";
 import { lineMarkers } from "../../../utils/text-box";
 import type { SlideElement, TableElement, TextElement, TextStyle } from "../../../types";
 
@@ -78,6 +81,35 @@ describe("a text box", () => {
     });
 });
 
+describe("where markdown lines stand in their box", () => {
+    const lines = (content: string, style: TextStyle, extra: Partial<TextElement> = {}, paraReveal?: { revealed: number; firingParaIndex: number }) =>
+        [...render(<TextElementRenderer element={text(style, { format: "markdown", content, ...extra })} slideWidthPx={960} paraReveal={paraReveal as never} />).container.querySelectorAll<HTMLElement>("[data-fancy-slides-paragraph]")];
+
+    it("gives each line its own height, so that verticalAlign has something to place", () => {
+        const drawn = lines("one\n- two\nthree", { verticalAlign: "bottom" });
+        expect(drawn).toHaveLength(3);
+        // They had 100% each, shrank to an equal share, and filled the box.
+        for (const line of drawn) expect(getComputedStyle(line).height).not.toBe("100%");
+    });
+
+    it("keeps a blank line as tall as a line", () => {
+        const [, blank, last] = lines("one\n\nthree", {});
+        expect(blank!.style.minHeight).toBe("1.6em");
+        expect(last!.style.minHeight).toBe("");
+        expect(lines("one\n\nthree", { lineHeight: 2 })[1]!.style.minHeight).toBe("2em");
+    });
+
+    it("holds the place of the lines still to come, unless the text starts at the top", () => {
+        const reveal = { revealed: 1, firingParaIndex: 0 };
+        const { container } = render(<TextElementRenderer element={text({ verticalAlign: "middle" }, { format: "markdown", content: "one\ntwo" })} slideWidthPx={960} paraReveal={reveal as never} />);
+        const waiting = container.querySelector<HTMLElement>("[data-fancy-slides-waiting]")!;
+        expect([waiting.textContent!.trim(), waiting.style.visibility]).toEqual(["two", "hidden"]);
+        expect(lines("one\ntwo", { verticalAlign: "middle" }, {}, reveal)).toHaveLength(1);
+        const top = render(<TextElementRenderer element={text({}, { format: "markdown", content: "one\ntwo" })} slideWidthPx={960} paraReveal={reveal as never} />);
+        expect(top.container.textContent).not.toContain("two");
+    });
+});
+
 describe("a link on an element", () => {
     const link = (href: string) => draw(text({}, { href })).querySelector("a");
     it("is drawn for a web address", () => expect(link("https://example.com/")!.getAttribute("href")).toBe("https://example.com/"));
@@ -126,6 +158,37 @@ describe("a table", () => {
         expect([style.borderRight, style.borderBottom]).toEqual(["2px dashed rgb(0, 255, 0)", "2px dashed rgb(0, 255, 0)"]);
         expect(cell(container, "tm").style.borderBottom).toBe("3px dotted rgb(0, 0, 255)");
         expect(cell(container, "bm").style.borderLeftStyle).toBe("none");
+    });
+
+    it("fills its box, whatever stylesheet the page has", () => {
+        for (const extra of [{}, { style: { header: false } }, { rows: [{ a: { text: "wide", colSpan: 2 }, b: "", c: "x" }] }] as Partial<TableElement>[]) {
+            const container = table({ rows: [{ a: "x", b: "y", c: "z" }], ...extra });
+            const sheet = document.createElement("style");
+            sheet.textContent = css;
+            container.append(sheet);
+            expect(getComputedStyle(container.querySelector("table")!).width).toBe("100%");
+        }
+    });
+
+    it("keeps the column widths when a merged cell stands on them", () => {
+        const container = table({
+            columns: [{ key: "a", width: 0.5 }, { key: "b", width: 0.25 }, { key: "c", width: 0.25 }],
+            style: { header: false },
+            rows: [{ a: { text: "wide", colSpan: 2 }, b: "", c: "x" }],
+        });
+        expect([...container.querySelectorAll<HTMLElement>("col")].map((c) => c.style.width)).toEqual(["50%", "25%", "25%"]);
+        expect(table({ rows: [{ a: "x", b: "y", c: "z" }] }).querySelector("col")).toBeNull();
+    });
+
+    it("reads a row's cells from `cells`, keyed or in order, and keeps what the row says beside them", () => {
+        const container = table({ style: { header: false }, rows: [{ cells: { a: "k1", b: "k2" }, height: 100 }, { cells: ["p1", "p2", "p3"], fill: "#ff0000" }] });
+        expect([...container.querySelectorAll("tr")].map((tr) => [...tr.children].map((c) => c.textContent))).toEqual([["k1", "k2", ""], ["p1", "p2", "p3"]]);
+        expect(container.querySelector("tr")!.style.height).toBe("50px");
+        expect(cell(container, "p2").style.backgroundColor).toBe("rgb(255, 0, 0)");
+        // The editor saves rows in the keyed form, and must not lose the height.
+        expect(tableRowsAsRecords([{ cells: { a: "k" }, height: 100 }], [{ key: "a" }] as never)).toEqual([{ a: "k", height: 100 }]);
+        // A column of that name is a column.
+        expect(table({ columns: [{ key: "cells" }], style: { header: false }, rows: [{ cells: { text: "mine" } }] }).textContent).toContain("mine");
     });
 
     it("draws padding, letter spacing, capitals and stated row heights", () => {

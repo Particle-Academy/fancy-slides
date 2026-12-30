@@ -14,6 +14,8 @@ import type { TableColumn, TableRow } from "../types";
  * 0.10.4. Reported as #14, after reaching a customer as "the table rows were
  * empty".
  *
+ * A row can also be `{ cells, height, ... }`, with either form in `cells`.
+ *
  * Surplus values have nowhere to go and are dropped; columns past the last value
  * read as empty, exactly as a missing key does. The matching rule lives in
  * `dark-slide`'s `TableResolver::cellMap` in all three writer engines, and is
@@ -25,7 +27,13 @@ import type { TableColumn, TableRow } from "../types";
 export function tableCells(row: TableRow, columns: TableColumn[]): Record<string, unknown> {
     // A row can itself be null in hand-written JSON.
     if (!row) return {};
-    if (!Array.isArray(row)) return row;
+    if (!Array.isArray(row)) {
+        const inner = innerCells(row, columns);
+        if (!inner) return row;
+        // What the row says beside its cells (a height, a fill) stays with it.
+        const { cells: _, ...rest } = row;
+        return { ...rest, ...tableCells(inner, columns) };
+    }
 
     const cells: Record<string, unknown> = {};
     row.forEach((value, i) => {
@@ -34,6 +42,12 @@ export function tableCells(row: TableRow, columns: TableColumn[]): Record<string
     });
 
     return cells;
+}
+
+/** The cells of a row given as `{ cells, height, ... }`, or null. A column of that name is a column. */
+function innerCells(row: Record<string, unknown>, columns: TableColumn[]): TableRow | null {
+    const inner = row.cells;
+    return typeof inner === "object" && inner !== null && !columns.some((c) => c.key === "cells") ? (inner as TableRow) : null;
 }
 
 /**
@@ -61,7 +75,9 @@ export function unreadableTableRows(rows: TableRow[], columns: TableColumn[]): T
 
     return (Array.isArray(rows) ? rows : []).filter((row) => {
         if (!row || Array.isArray(row)) return false;
-        const rowKeys = Object.keys(row);
+        const inner = innerCells(row, columns);
+        if (Array.isArray(inner)) return false;
+        const rowKeys = Object.keys(inner ?? row);
         return rowKeys.length > 0 && !rowKeys.some((k) => keys.includes(k));
     });
 }

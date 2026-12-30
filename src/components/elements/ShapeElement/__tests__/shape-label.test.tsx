@@ -71,7 +71,7 @@ describe("a shape with words", () => {
         const box = words(draw(shape({ content: "one\n- two", format: "markdown" })));
         const lines = [...box.querySelectorAll<HTMLElement>("[data-fancy-slides-paragraph]")];
         // `height: 100%` from the prose rules spread the lines over the whole box.
-        expect(lines.map((l) => [l.style.height, l.style.flexShrink])).toEqual([["auto", "0"], ["auto", "0"]]);
+        expect(lines.map((l) => getComputedStyle(l).height)).not.toContain("100%");
     });
 
     it("draws no script link from its markdown", () => {

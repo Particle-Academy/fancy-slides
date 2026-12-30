@@ -116,19 +116,17 @@ export function TextElementRenderer({
     // Space between paragraphs, when it is stated. PowerPoint gives the first
     // paragraph of a box none above it.
     const spaced = label || style.spaceBefore !== undefined || style.spaceAfter !== undefined;
-    const lineHeight = style.lineHeight ?? 1.2;
+    // ContentRenderer's own line height is 1.6 when nothing is stated.
+    const lineHeight = style.lineHeight ?? (label || format === "plain" ? 1.2 : 1.6);
     const paragraphCss = (i: number, line: string, marker: string | null | undefined): CSSProperties => ({
         ...(spaced
             ? {
-                  // Its own height, not a share of the box: the prose rules give a
-                  // line 100%, which spreads the lines and leaves nothing to align.
-                  height: "auto",
-                  flexShrink: 0,
                   marginTop: i === 0 ? 0 : (style.spaceBefore ?? 0) * scale,
                   marginBottom: (style.spaceAfter ?? 0) * scale,
-                  minHeight: line.trim() === "" ? `${lineHeight}em` : undefined,
               }
             : null),
+        // An empty line has nothing in it to give it a height.
+        ...(line.trim() === "" ? { minHeight: `${lineHeight}em` } : null),
         ...(marker ? ({ "--fs-marker": marker } as CSSProperties) : null),
     });
 
@@ -217,7 +215,7 @@ export function TextElementRenderer({
     const markers = lineMarkers(splitParagraphs(element.content), style.bullet);
     const proseStyle = (
         <style>{`
-            ${proseScope} > div { width: 100%; height: 100%; font-size: inherit; }
+            ${proseScope} > div { width: 100%; font-size: inherit; }
             ${doubleScope} :is(p, ul, ol, li, blockquote, h1, h2, h3, h4, h5, h6, pre, code, strong, em, a) {
                 font-size: inherit;
             }
@@ -229,7 +227,7 @@ export function TextElementRenderer({
                 padding: 0;
             }
             ${proseScope} :where(p, li) + :where(p, li, ul, ol) { margin-top: 0.4em; }
-            ${proseScope} > [data-fancy-slides-paragraph] + [data-fancy-slides-paragraph]:not(:empty) { margin-top: 0.4em; }
+            ${proseScope} > [data-fancy-slides-paragraph] + :is([data-fancy-slides-paragraph], [data-fancy-slides-waiting]):not(:empty) { margin-top: 0.4em; }
             ${proseScope} :where(ul, ol) { padding-left: 1.4em; }
             ${proseScope} :where(strong) { font-weight: ${Math.max(700, weight(style.weight) ?? 400 + 200)}; }
             ${proseScope} :where(a) { color: inherit; text-decoration: underline; }
@@ -260,11 +258,21 @@ export function TextElementRenderer({
     // bullet line ("- …") renders as its own list item.
     if (paraReveal) {
         const paras = splitParagraphs(element.content);
+        // Text that hangs from the middle or the bottom would move with every
+        // line that arrives, so the lines still to come hold their place.
+        const holds = style.verticalAlign === "middle" || style.verticalAlign === "bottom";
         return (
             <div data-fs-text-scope={scopeId} style={css}>
                 {proseStyle}
                 {paras.map((para, i) => {
-                    if (i >= paraReveal.revealed) return null; // not yet built
+                    if (i >= paraReveal.revealed) {
+                        // not yet built
+                        return holds ? (
+                            <div key={i} style={{ whiteSpace: format === "plain" ? "pre-wrap" : "normal", ...paragraphCss(i, para, markers?.[i]), visibility: "hidden" }} data-fancy-slides-waiting={i}>
+                                {renderChunk(para)}
+                            </div>
+                        ) : null;
+                    }
                     const firing = i === paraReveal.firingParaIndex && !!element.animation;
                     const enter = firing
                         ? buildEnterStyle(element.animation!, element.animation!.delay ?? 0)

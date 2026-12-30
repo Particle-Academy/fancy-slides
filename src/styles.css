@@ -46,3 +46,9 @@
   color: inherit;
   user-select: text;
 }
+
+/* A table fills its box. The class that says so on the table itself needs
+   Tailwind, and a table without a width is as wide as its words. */
+[data-fancy-slides-table] table {
+    width: 100%;
+}

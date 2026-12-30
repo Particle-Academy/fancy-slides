@@ -77,6 +77,17 @@ bundle. Vendored source: `npx fancy-cli@latest add <slug>`.
   address them by it.
 - **`href` takes `http`, `https`, `mailto`, `tel` or an address without a
   scheme.** Any other address is drawn without a link.
+- **`verticalAlign` places text of every format**, `top` by default. Space
+  between lines comes from `spaceBefore` / `spaceAfter`, not from the box.
+- **Known differences from the pptx file dark-slide writes:** a text element
+  without `padding` has no inset here, and the file has PowerPoint's (7.2pt at
+  the sides, 3.6pt above and below); markdown without `lineHeight` is drawn at
+  1.6, and is 1.2 in the file; headings are 1.6, 1.35 and 1.15 times the text
+  here, and 1.8, 1.45 and 1.2 in the file; a code element shows line numbers here
+  unless you turn them off, and the file has none; an arrow is a thin line with a
+  head here, and a solid block arrow in the file; a deck that names no transition
+  fades for 200 ms in the viewer, and the file has no transition. State the value
+  yourself where the two must match.
 - **Positions are fractions (0-1) of the slide**, not pixels.
 - **The editor canvas always shows every element**; build animations play only
   in `SlideViewer` / `PresenterView`.
