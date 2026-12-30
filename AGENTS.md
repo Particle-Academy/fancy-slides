@@ -42,6 +42,9 @@ bundle. Vendored source: `npx fancy-cli@latest add <slug>`.
 - **The deck is plain JSON:** `{ id, title, slides: [{ id, layout, elements: [...] }], theme }`.
   Elements carry `id`, `type` (`text`, `image`, `chart`, `code`, `table`,
   `shape`, `embed`), and a box `x, y, w, h` as fractions of the slide.
+- **Text in a shape:** set `content` on the `shape` element, with `format`
+  (`plain` by default, or `markdown`) and `style` (the text element's style,
+  centred by default). No second text element on top is needed.
 - **Viewer:** `<SlideViewer deck={deck} />`. **Presenter:** `<PresenterView>`.
 - **Editor (controlled):** `<DeckEditor value={deck} onChange={setDeck} />`.
   For a custom layout, wrap slots in `<DeckEditor.Provider value onChange>`:
@@ -72,6 +75,8 @@ bundle. Vendored source: `npx fancy-cli@latest add <slug>`.
   (`fancy-echarts`, `fancy-code`).
 - **Every slide and element needs a stable `id`**; agents and the bridge
   address them by it.
+- **`href` takes `http`, `https`, `mailto`, `tel` or an address without a
+  scheme.** Any other address is drawn without a link.
 - **Positions are fractions (0-1) of the slide**, not pixels.
 - **The editor canvas always shows every element**; build animations play only
   in `SlideViewer` / `PresenterView`.

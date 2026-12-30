@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerE
 import type { ElementAnimation, Slide as SlideData, SlideElement, Theme } from "../../types";
 import { resolveTheme } from "../../theme/theme-utils";
 import { cn } from "../../utils/cn";
+import { safeHref } from "../../utils/safe-href";
 import { buildSteps, stepDelays, paragraphReveals, type ParaReveal } from "../../utils/builds";
 import { TextElementRenderer } from "../elements/TextElement";
 import { ImageElementRenderer } from "../elements/ImageElement";
@@ -360,10 +361,11 @@ function SlideElementHost({
 
     // Whole-element hyperlink — a click target in the viewer (never while
     // editing, so the link doesn't swallow selection). Fills the element box.
+    const href = editing ? undefined : safeHref(element.href);
     const inner =
-        element.href && !editing ? (
+        href ? (
             <a
-                href={element.href}
+                href={href}
                 target="_blank"
                 rel="noreferrer"
                 style={{ display: "block", width: "100%", height: "100%", color: "inherit", textDecoration: "inherit" }}

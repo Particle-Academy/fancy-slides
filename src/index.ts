@@ -120,6 +120,8 @@ export type {
     TableCell,
     TableCellStyle,
     TableStyle,
+    TableBorders,
+    TableRule,
     ShapeElement,
     ShapeKind,
     EmbedElement,

@@ -4,6 +4,7 @@ import { ContentRenderer, Editor } from "@particle-academy/react-fancy";
 import type { TextElement, Theme } from "../../../types";
 import { resolveTheme } from "../../../theme/theme-utils";
 import { splitParagraphs, textBlocks, type ParaReveal } from "../../../utils/builds";
+import { boxDecoration, defaultInsets, letterCss, lineMarkers, statedInsets } from "../../../utils/text-box";
 import { buildEnterStyle } from "../../Slide/builds-style";
 import { PRESENTATION_EDITOR_ACTIONS, normalizeSlideMarkdown } from "./editor-preset";
 
@@ -32,7 +33,17 @@ export interface TextElementRendererProps {
      * text always renders so authors can position/edit it).
      */
     paraReveal?: ParaReveal;
+    /**
+     * Drawn as the words inside a shape, the way the pptx file has them:
+     * PowerPoint's insets, no gap between paragraphs, the file's heading sizes,
+     * and no box of its own. Set by `ShapeElementRenderer`.
+     */
+    label?: boolean;
 }
+
+/** Heading sizes against the text around them, `#` to `###`. */
+const HEADINGS = [1.6, 1.35, 1.15];
+const LABEL_HEADINGS = [1.8, 1.45, 1.2];
 
 /**
  * Renderer for `text` elements. Three formats:
@@ -54,6 +65,7 @@ export function TextElementRenderer({
     selected = false,
     onContentChange,
     paraReveal,
+    label = false,
 }: TextElementRendererProps) {
     const t = resolveTheme(theme);
     const style = element.style ?? {};
@@ -61,6 +73,16 @@ export function TextElementRenderer({
     const scale = slideWidthPx / designWidth;
     const format = element.format ?? "markdown";
     const scopeId = useId();
+
+    const units = { scale, pt: slideWidthPx / 720 };
+    const insets = statedInsets(style, units) ?? (label ? defaultInsets(units) : null);
+    // Set only when the element asks for one of these, so that any other
+    // element is drawn exactly as it was before they existed.
+    const boxCss: CSSProperties = {
+        ...(label ? null : boxDecoration(style, units)),
+        ...(insets ? { boxSizing: "border-box", padding: `${insets.top}px ${insets.right}px ${insets.bottom}px ${insets.left}px` } : null),
+        ...letterCss(style, scale),
+    };
 
     const css: CSSProperties = {
         fontFamily: fontStack(style.fontFamily ?? t.fonts?.body),
@@ -88,7 +110,27 @@ export function TextElementRenderer({
         // Text runs past its box, as it does in PowerPoint and LibreOffice.
         // Clipping it hid lines the exported file shows.
         overflow: "visible",
+        ...boxCss,
     };
+
+    // Space between paragraphs, when it is stated. PowerPoint gives the first
+    // paragraph of a box none above it.
+    const spaced = label || style.spaceBefore !== undefined || style.spaceAfter !== undefined;
+    const lineHeight = style.lineHeight ?? 1.2;
+    const paragraphCss = (i: number, line: string, marker: string | null | undefined): CSSProperties => ({
+        ...(spaced
+            ? {
+                  // Its own height, not a share of the box: the prose rules give a
+                  // line 100%, which spreads the lines and leaves nothing to align.
+                  height: "auto",
+                  flexShrink: 0,
+                  marginTop: i === 0 ? 0 : (style.spaceBefore ?? 0) * scale,
+                  marginBottom: (style.spaceAfter ?? 0) * scale,
+                  minHeight: line.trim() === "" ? `${lineHeight}em` : undefined,
+              }
+            : null),
+        ...(marker ? ({ "--fs-marker": marker } as CSSProperties) : null),
+    });
 
     // Edit mode is gated by selection: an unselected element in the editor
     // still shows the parsed markdown so the user sees the real layout.
@@ -115,6 +157,7 @@ export function TextElementRenderer({
                     textAlign: style.align ?? "left",
                     color: style.color ?? t.colors?.text,
                     fontFamily: fontStack(style.fontFamily ?? t.fonts?.body),
+                    ...boxCss,
                 }}
                 // Keep editing interactions (toolbar clicks, text selection) from
                 // bubbling to the Slide's element drag / deselect handlers.
@@ -170,15 +213,17 @@ export function TextElementRenderer({
     // `em` so they remain proportional as the slide scales.
     const proseScope = `[data-fs-text-scope="${scopeId}"]`;
     const doubleScope = `${proseScope}${proseScope}`;
+    const headings = label ? LABEL_HEADINGS : HEADINGS;
+    const markers = lineMarkers(splitParagraphs(element.content), style.bullet);
     const proseStyle = (
         <style>{`
             ${proseScope} > div { width: 100%; height: 100%; font-size: inherit; }
             ${doubleScope} :is(p, ul, ol, li, blockquote, h1, h2, h3, h4, h5, h6, pre, code, strong, em, a) {
                 font-size: inherit;
             }
-            ${doubleScope} h1 { font-size: 1.6em; font-weight: 700; }
-            ${doubleScope} h2 { font-size: 1.35em; font-weight: 700; }
-            ${doubleScope} h3 { font-size: 1.15em; font-weight: 600; }
+            ${doubleScope} h1 { font-size: ${headings[0]}em; font-weight: 700; }
+            ${doubleScope} h2 { font-size: ${headings[1]}em; font-weight: 700; }
+            ${doubleScope} h3 { font-size: ${headings[2]}em; font-weight: 600; }
             ${proseScope} :where(p, ul, ol, h1, h2, h3, h4, h5, h6, pre, blockquote) {
                 margin: 0;
                 padding: 0;
@@ -189,13 +234,23 @@ export function TextElementRenderer({
             ${proseScope} :where(strong) { font-weight: ${Math.max(700, weight(style.weight) ?? 400 + 200)}; }
             ${proseScope} :where(a) { color: inherit; text-decoration: underline; }
             ${proseScope} :where(code) { font-family: ${t.fonts?.mono ?? "monospace"}; }
+            ${markers ? `${doubleScope} li { list-style-type: var(--fs-marker, disc); }` : ""}
         `}</style>
     );
 
     // Render one chunk of content in the element's format. Reused for the whole
     // element and for each paragraph in a by-paragraph build.
     const renderChunk = (content: string) =>
-        format === "plain" ? content : <ContentRenderer value={content} format={format === "html" ? "html" : "markdown"} />;
+        format === "plain" ? (
+            content
+        ) : (
+            <ContentRenderer
+                value={content}
+                format={format === "html" ? "html" : "markdown"}
+                // It sets its own line height, so a stated one has to be handed on.
+                lineSpacing={label ? lineHeight : style.lineHeight}
+            />
+        );
 
     // ─── By-paragraph build reveal ──────────────────────────────────────────
     // When `<Slide>` hands us a paraReveal, split the content and show only the
@@ -218,7 +273,7 @@ export function TextElementRenderer({
                         <div
                             key={i}
                             className={firing ? "fs-build-enter" : undefined}
-                            style={{ whiteSpace: format === "plain" ? "pre-wrap" : "normal", ...enter }}
+                            style={{ whiteSpace: format === "plain" ? "pre-wrap" : "normal", ...paragraphCss(i, para, markers?.[i]), ...enter }}
                             data-fancy-slides-paragraph={i}
                         >
                             {renderChunk(para)}
@@ -230,7 +285,16 @@ export function TextElementRenderer({
     }
 
     if (format === "plain") {
-        return <div style={css}>{element.content}</div>;
+        if (!spaced) return <div style={css}>{element.content}</div>;
+        return (
+            <div style={css}>
+                {element.content.split("\n").map((line, i) => (
+                    <div key={i} style={paragraphCss(i, line, null)}>
+                        {line}
+                    </div>
+                ))}
+            </div>
+        );
     }
 
     // ─── Static (non-build) render ──────────────────────────────────────────
@@ -246,7 +310,7 @@ export function TextElementRenderer({
         <div data-fs-text-scope={scopeId} style={css}>
             {proseStyle}
             {lines.map((line, i) => (
-                <div key={i} data-fancy-slides-paragraph={i}>
+                <div key={i} style={paragraphCss(i, line, markers?.[i])} data-fancy-slides-paragraph={i}>
                     {renderChunk(line)}
                 </div>
             ))}

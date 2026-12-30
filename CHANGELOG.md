@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+### Security
+
+- **An element's `href` is checked before it becomes a link.** `http`, `https`, `mailto`, `tel` and addresses without a scheme are links. Anything else, such as `javascript:`, is drawn without a link, and so is an address with a control character in it or a space in front. The element itself is still drawn, and the inspector says why the link is missing. **To do:** nothing, unless a deck uses another scheme on purpose; that link is no longer clickable.
+
+### Added
+
+- **A shape can hold text.** `ShapeElement` takes `content`, `format` (`plain` by default, or `markdown`) and `style`, the same fields dark-slide writes to pptx. The words are drawn inside the shape, centred both ways unless `style` says otherwise, in the part of the shape PowerPoint uses for text. The inspector has a Label field with its format and typography. **Nothing to do:** a shape without `content` looks as before.
+- **Text boxes draw `fill`, `border`, `radius`, `accentBar`, `padding`, `letterSpacing`, `caps`, `spaceBefore`, `spaceAfter` and `bullet`,** the fields dark-slide writes and reads. A text element without them looks as before.
+- **Tables draw merged cells** (`colSpan`, `rowSpan`), a border per side with `outer` and `inner` rules, padding, letter spacing, capitals and stated row heights. New type exports: `TableBorders`, `TableRule`.
+- **Code elements take `style.fontSize`** in design pixels, which scales with the slide. Without it the size is as before.
+
+### Changed
+
+- **Text that states a `lineHeight` gets that line height in markdown too.** It was ignored there. **To do:** if a markdown text looks too tight or too loose now, change its `lineHeight`; text without one is unchanged.
+- **Table borders replace each other whole,** from table to header or body to row to cell, as in the pptx file. A border set on a cell no longer takes a missing width or colour from the layer behind it. **To do:** give such a border its width and colour.
+
+### Fixed
+
+- **A rotated element keeps its angle during and after a build animation.** It turned upright.
+
 ## [0.27.0] - 2026-12-26
 
 ### Changed

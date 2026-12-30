@@ -1,5 +1,6 @@
 import type { ShapeElement, Theme } from "../../../types";
 import { resolveTheme } from "../../../theme/theme-utils";
+import { TextElementRenderer } from "../TextElement";
 
 export interface ShapeElementRendererProps {
     element: ShapeElement;
@@ -12,6 +13,9 @@ export interface ShapeElementRendererProps {
 /**
  * SVG-rendered shape primitive. Sized to fill its element box; the box
  * decides world position via the parent Slide's positioning wrapper.
+ *
+ * With `content`, the words are drawn over it, inside the part of the shape
+ * PowerPoint keeps for text.
  */
 export function ShapeElementRenderer({ element, theme, slideWidthPx, slideHeightPx }: ShapeElementRendererProps) {
     const t = resolveTheme(theme);
@@ -29,7 +33,7 @@ export function ShapeElementRenderer({ element, theme, slideWidthPx, slideHeight
     // be converted per axis, or it stops being a pixel length.
     const corner = cornerRadius(element, scale, element.w * slideWidthPx, element.h * heightPx);
 
-    return (
+    const drawing = (
         <svg
             viewBox="0 0 100 100"
             preserveAspectRatio="none"
@@ -38,6 +42,59 @@ export function ShapeElementRenderer({ element, theme, slideWidthPx, slideHeight
             {renderShape(element, { fill, stroke, strokeWidth, dasharray, corner })}
         </svg>
     );
+    if (typeof element.content !== "string" || element.content === "") return drawing;
+
+    return (
+        <div style={{ position: "relative", width: "100%", height: "100%" }}>
+            {drawing}
+            <div style={{ position: "absolute", ...labelInsets(element, scale, element.w * slideWidthPx, element.h * heightPx) }} data-fancy-slides-shape-label="">
+                <TextElementRenderer
+                    element={{
+                        ...element,
+                        type: "text",
+                        content: element.content,
+                        format: element.format ?? "plain",
+                        style: { align: "center", verticalAlign: "middle", ...element.style },
+                    }}
+                    theme={theme}
+                    slideWidthPx={slideWidthPx}
+                    label
+                />
+            </div>
+        </div>
+    );
+}
+
+/**
+ * How far the text area lies inside each edge of the box, in screen pixels: the
+ * text rectangle of the PowerPoint shape this one is written as
+ * (`presetShapeDefinitions.xml`). A circle's words stay in the square inside it,
+ * a triangle's in its lower half.
+ */
+export function labelInsets(
+    element: ShapeElement,
+    scale: number,
+    w: number,
+    h: number,
+): { left: number; right: number; top: number; bottom: number } {
+    const all = (x: number, y: number) => ({ left: x, right: x, top: y, bottom: y });
+    switch (element.shape) {
+        case "ellipse": {
+            const share = (1 - Math.SQRT1_2) / 2;
+            return all(w * share, h * share);
+        }
+        case "rounded-rect": {
+            const radius = Math.min(Math.max(0, (element.radius ?? 8) * scale), w / 2, h / 2);
+            const corner = radius * (1 - Math.SQRT1_2);
+            return all(corner, corner);
+        }
+        case "triangle":
+            return { left: w / 4, right: w / 4, top: h / 2, bottom: 0 };
+        case "arrow":
+            return { left: 0, right: Math.min(w, h) / 4, top: h / 4, bottom: h / 4 };
+        default:
+            return all(0, 0);
+    }
 }
 
 /**

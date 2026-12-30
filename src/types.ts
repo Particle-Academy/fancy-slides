@@ -107,7 +107,8 @@ export interface ElementBase {
     hidden?: boolean;
     /**
      * Whole-element hyperlink. When set, the element becomes a click target in
-     * the viewer (opens in a new tab) and the pptx writer emits an
+     * the viewer (opens in a new tab), if it is `http`, `https`, `mailto`, `tel`
+     * or has no scheme; any other address draws no link. The pptx writer emits an
      * `<a:hlinkClick>` on the shape / picture. For rich inline links *within*
      * text, use a markdown `[label](url)` in the text content instead.
      */
@@ -184,6 +185,26 @@ export interface TextStyle {
     italic?: boolean;
     /** Underline. */
     underline?: boolean;
+    /** Extra space between letters, px at the design width. */
+    letterSpacing?: number;
+    /** Space above each paragraph but the first, px at the design width. */
+    spaceBefore?: number;
+    /** Space below each paragraph, px at the design width. */
+    spaceAfter?: number;
+    /** `"small"` for small capitals, `"all"` (or `"upper"`) for all capitals. */
+    caps?: "small" | "all" | "upper" | "none";
+    /** Marker of `- item` lines: round when unset, `"none"` or `false`, `"number"`, or the character itself. */
+    bullet?: string | boolean;
+    /** Background of the box. `"none"` or `false` for none. Not used for a shape's label: the shape has its own. */
+    fill?: string | false;
+    /** Corner radius of the box, px at the design width. Not used for a shape's label. */
+    radius?: number;
+    /** Outline of the box: `style` is `"solid"` or a dash name such as `"dash"` or `"sysDot"`. Not used for a shape's label. */
+    border?: { width?: number; color?: string; style?: string };
+    /** Room between the box's edge and the text, px at the design width. */
+    padding?: number | { left?: number; right?: number; top?: number; bottom?: number };
+    /** A coloured bar down one edge of the box, as on a callout. */
+    accentBar?: { color?: string; width?: number; side?: "left" | "right" };
 }
 
 export interface ImageElement extends ElementBase {
@@ -216,6 +237,8 @@ export interface CodeElement extends ElementBase {
     lineNumbers?: boolean;
     /** Theme — `"light"`, `"dark"`, `"auto"`, or a custom registered name. */
     codeTheme?: string;
+    /** `fontSize` in px at the slide's design width. Unset keeps the code editor's own size. */
+    style?: { fontSize?: number };
 }
 
 /**
@@ -239,8 +262,33 @@ export interface TableCellStyle {
     /** Design px, scaled like text. */
     fontSize?: number;
     fontFamily?: string;
-    /** `false` for none, or one rule for every side: `{ color, width }` (width in design px). */
-    borders?: false | { color?: string; width?: number };
+    /** Extra space between letters, design px. */
+    letterSpacing?: number;
+    caps?: "small" | "all" | "upper" | "none";
+    /** Room inside the cell, design px. */
+    padding?: number | { left?: number; right?: number; top?: number; bottom?: number };
+    /**
+     * `false` for none; one rule for every side; or a rule per place. A side wins
+     * over `inner` / `outer` (the table's own edges), which win over `all`.
+     */
+    borders?: false | TableBorders;
+}
+
+/** One rule: `width` in design px, `style` `"solid"`, `"dash"` or `"dot"`. */
+export interface TableRule {
+    color?: string;
+    width?: number;
+    style?: string;
+}
+
+export interface TableBorders extends TableRule {
+    all?: TableRule | false;
+    outer?: TableRule | false;
+    inner?: TableRule | false;
+    left?: TableRule | false;
+    right?: TableRule | false;
+    top?: TableRule | false;
+    bottom?: TableRule | false;
 }
 
 export interface TableColumn extends TableCellStyle {
@@ -253,15 +301,18 @@ export interface TableColumn extends TableCellStyle {
 /** A cell given as an object: its text plus its own style. */
 export interface TableCell extends TableCellStyle {
     text: string;
+    /** How many columns / rows the cell takes. The cells it covers are not drawn. */
+    colSpan?: number;
+    rowSpan?: number;
 }
 
 export interface TableStyle extends TableCellStyle {
     /** The header row's band (default: theme accent, white, bold); `false` for no header row. */
-    header?: TableCellStyle | false;
+    header?: (TableCellStyle & { height?: number }) | false;
     /** Every second body row's band (default: theme surface); `false` for none. */
     stripe?: TableCellStyle | false;
     /** Every body row's band. */
-    body?: TableCellStyle;
+    body?: TableCellStyle & { height?: number };
 }
 
 /**
@@ -304,6 +355,12 @@ export interface ShapeElement extends ElementBase {
      * capped at half the shorter side. A plain `rect` has square corners.
      */
     radius?: number;
+    /** Words drawn inside the shape. None when absent or empty. */
+    content?: string;
+    /** Format of `content`. Defaults to `"plain"`, unlike a text element. */
+    format?: TextElement["format"];
+    /** Look of `content`. Centred both ways unless it says otherwise. */
+    style?: TextStyle;
 }
 
 export interface EmbedElement extends ElementBase {

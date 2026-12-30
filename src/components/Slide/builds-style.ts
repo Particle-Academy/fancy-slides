@@ -50,7 +50,9 @@ export function buildEnterStyle(animation: ElementAnimation, effectiveDelay: num
 
 /**
  * Keyframes for every build effect. `fly-in` translates from the named
- * direction; `wipe` reveals via a `clip-path` inset growing from that edge.
+ * direction, with `translate` and `scale` and never `transform`: that is where a
+ * rotated element keeps its angle, and an animation that ends on
+ * `transform: scale(1)` leaves it upright for good. `wipe` reveals via a `clip-path` inset growing from that edge.
  * Reduced-motion users get no animation — `animation-fill-mode: both` would
  * otherwise pin the `from` frame, so we disable the build animations entirely
  * (the elements are still gated on clicks, they just appear instantly).
@@ -65,24 +67,24 @@ export const BUILD_KEYFRAMES = `
         to { opacity: 1; }
     }
     @keyframes fs-build-zoom {
-        from { opacity: 0; transform: scale(0.8); }
-        to { opacity: 1; transform: scale(1); }
+        from { opacity: 0; scale: 0.8; }
+        to { opacity: 1; scale: 1; }
     }
     @keyframes fs-build-fly-left {
-        from { opacity: 0; transform: translateX(-24%); }
-        to { opacity: 1; transform: translateX(0); }
+        from { opacity: 0; translate: -24% 0; }
+        to { opacity: 1; translate: 0 0; }
     }
     @keyframes fs-build-fly-right {
-        from { opacity: 0; transform: translateX(24%); }
-        to { opacity: 1; transform: translateX(0); }
+        from { opacity: 0; translate: 24% 0; }
+        to { opacity: 1; translate: 0 0; }
     }
     @keyframes fs-build-fly-up {
-        from { opacity: 0; transform: translateY(24%); }
-        to { opacity: 1; transform: translateY(0); }
+        from { opacity: 0; translate: 0 24%; }
+        to { opacity: 1; translate: 0 0; }
     }
     @keyframes fs-build-fly-down {
-        from { opacity: 0; transform: translateY(-24%); }
-        to { opacity: 1; transform: translateY(0); }
+        from { opacity: 0; translate: 0 -24%; }
+        to { opacity: 1; translate: 0 0; }
     }
     /* wipe: clip-path inset reveals from the named edge toward the opposite one.
        inset(top right bottom left) — start fully clipped on the far side. */

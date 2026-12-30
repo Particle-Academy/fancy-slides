@@ -118,8 +118,8 @@ How an agent uses it is in [AGENTS.md](./AGENTS.md).
 | `image`  | `<img>`                                    | URL or data URI |
 | `chart`  | `@particle-academy/fancy-echarts` `<EChart>` | optional peer |
 | `code`   | `@particle-academy/fancy-code` `<CodeEditor>` | optional peer |
-| `table`  | react-fancy `<Table>`                      | |
-| `shape`  | SVG primitives (rect, ellipse, line, arrow) | |
+| `table`  | react-fancy `<Table>`                      | merged cells, borders per side |
+| `shape`  | SVG primitives (rect, ellipse, line, arrow) | `content` puts text inside it |
 | `embed`  | iframe                                     | for video / external |
 
 ## Build animations

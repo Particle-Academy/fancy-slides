@@ -10,8 +10,9 @@ import type { TableColumn, TableElement, Theme } from "../types";
  * means off (no fill, no borders). Lengths are design pixels on the deck canvas
  * (`theme.slideWidth`, 1920 by default) and are scaled by the caller.
  *
- * Kept to what a viewer draws: fill, text colour, weight, slant, underline,
- * alignment, vertical anchor, size, face and borders.
+ * Every key that model has is drawn: fill, text colour, weight, slant,
+ * underline, alignment, vertical anchor, size, letter spacing, capitals, face,
+ * padding, spans and a rule per side.
  */
 export interface CellLook {
     text: string;
@@ -24,13 +25,28 @@ export interface CellLook {
     anchor: "top" | "middle" | "bottom";
     fontSize: number;
     fontFamily: string | null;
-    /** A border colour, or null for none. One rule for all four sides. */
-    border: string | null;
-    /** The border width, design px (0.75pt default = 2px on the 1920 canvas). */
-    borderWidth: number;
+    letterSpacing: number;
+    caps: "none" | "small" | "all";
+    /** The stated insets, design px; a side nothing states is left out. */
+    padding: Partial<Record<Side, number>>;
+    /** The rule on each side, or null for none. Widths are design px. */
+    borders: Record<Side, CellRule | null>;
 }
 
-const STYLE_KEYS = ["fill", "color", "bold", "italic", "underline", "align", "anchor", "fontSize", "fontFamily", "borders"] as const;
+export type Side = "left" | "right" | "top" | "bottom";
+
+export interface CellRule {
+    color: string;
+    width: number;
+    style: "solid" | "dash" | "dot";
+}
+
+/** Which of the table's own edges a cell touches. `outer` rules lie there, `inner` ones elsewhere. */
+export type TableEdges = Record<Side, boolean>;
+
+const SIDES: Side[] = ["left", "right", "top", "bottom"];
+
+const STYLE_KEYS = ["fill", "color", "bold", "italic", "underline", "align", "anchor", "fontSize", "letterSpacing", "caps", "fontFamily", "padding", "borders"] as const;
 
 export const DEFAULT_FONT_SIZE = 28;
 const DEFAULT_BODY_COLOR = "#0F172A";
@@ -83,9 +99,88 @@ function stripeDefault(theme: Theme | undefined): string {
     return out;
 }
 
+function rule(value: unknown): CellRule | null {
+    if (!isObject(value)) return null;
+    const width = typeof value.width === "number" ? value.width : DEFAULT_BORDER_PX;
+    if (width <= 0) return null;
+    return {
+        color: typeof value.color === "string" ? value.color : DEFAULT_BORDER_COLOR,
+        width,
+        style: value.style === "dash" || value.style === "dot" ? value.style : "solid",
+    };
+}
+
+/**
+ * One rule per side, as dark-slide's `resolveBorders` picks it: a later layer
+ * replaces the rule whole, and within a layer the more exact place wins (one
+ * rule for all, `all`, `outer` / `inner`, the side itself).
+ */
+function cellBorders(layers: Layer[], edges: TableEdges): Record<Side, CellRule | null> {
+    const out = {} as Record<Side, CellRule | null>;
+    for (const side of SIDES) {
+        let value: unknown = {};
+        for (const layer of layers) {
+            if (!("borders" in layer)) continue;
+            const spec = layer.borders;
+            if (spec === false || spec === "none") value = null;
+            if (!isObject(spec)) continue;
+            if (spec.width !== undefined || spec.color !== undefined || spec.style !== undefined) value = spec;
+            const band = edges[side] ? "outer" : "inner";
+            for (const place of ["all", band, side]) if (place in spec) value = spec[place];
+        }
+        out[side] = rule(value);
+    }
+    return out;
+}
+
+function cellPadding(value: unknown): Partial<Record<Side, number>> {
+    if (typeof value === "number") return { left: value, right: value, top: value, bottom: value };
+    const out: Partial<Record<Side, number>> = {};
+    if (isObject(value)) for (const side of SIDES) if (typeof value[side] === "number") out[side] = value[side] as number;
+    return out;
+}
+
+/** A row's stated least height in design px, or undefined. */
+export function rowHeight(element: TableElement, row: unknown, header: boolean): number | undefined {
+    const style: Layer = isObject((element as { style?: unknown }).style) ? ((element as { style?: unknown }).style as Layer) : {};
+    const band = header ? style.header : style.body;
+    for (const v of [isObject(row) ? row.height : undefined, isObject(band) ? band.height : undefined]) {
+        if (typeof v === "number") return v;
+    }
+    return undefined;
+}
+
+/** Where a cell stands in the grid once the spans are laid out; null when another cell covers it. */
+export interface CellSpan {
+    colSpan: number;
+    rowSpan: number;
+}
+
+/**
+ * Lay out the spans of the body rows, clamped to the table, as dark-slide does.
+ * A covered cell is null and is not drawn: the page would push the rest of the
+ * row to the right.
+ */
+export function cellSpans(rows: Record<string, unknown>[], columns: TableColumn[]): (CellSpan | null)[][] {
+    const clamp = (v: unknown, room: number) => Math.max(1, Math.min(typeof v === "number" && Number.isFinite(v) ? Math.trunc(v) : 1, room));
+    const out: (CellSpan | null)[][] = rows.map(() => columns.map(() => ({ colSpan: 1, rowSpan: 1 })));
+    rows.forEach((row, r) => {
+        columns.forEach((column, c) => {
+            if (out[r]![c] === null) return;
+            const value = row[column.key];
+            if (!isObject(value)) return;
+            const colSpan = clamp(value.colSpan, columns.length - c);
+            const rowSpan = clamp(value.rowSpan, rows.length - r);
+            for (let dr = 0; dr < rowSpan; dr++) for (let dc = 0; dc < colSpan; dc++) out[r + dr]![c + dc] = null;
+            out[r]![c] = { colSpan, rowSpan };
+        });
+    });
+    return out;
+}
+
 /** A cell value: a string/number, or an object carrying `text` and its own style keys. */
 export function cellSpec(value: unknown): Layer & { text: string } {
-    if (isObject(value) && ("text" in value || STYLE_KEYS.some((k) => k in value))) {
+    if (isObject(value) && ("text" in value || "colSpan" in value || "rowSpan" in value || STYLE_KEYS.some((k) => k in value))) {
         return { ...styleKeys(value), text: value.text == null ? "" : String(value.text) };
     }
     if (value == null) return { text: "" };
@@ -103,6 +198,7 @@ export function resolveCell(
     column: TableColumn,
     value: unknown,
     position: { header: true } | { header: false; bodyIndex: number; row?: unknown },
+    edges: TableEdges = { left: true, right: true, top: true, bottom: true },
 ): CellLook {
     const style: Layer = isObject((element as { style?: unknown }).style) ? ((element as { style?: unknown }).style as Layer) : {};
 
@@ -121,22 +217,8 @@ export function resolveCell(
     const layers: Layer[] = [defaults, styleKeys(style), band, styleKeys(column), rowLayer, spec];
 
     const r: Layer = {};
-    let border: string | null = DEFAULT_BORDER_COLOR;
-    let borderWidth = DEFAULT_BORDER_PX;
     for (const layer of layers) {
-        for (const [k, v] of Object.entries(layer)) {
-            if (k === "borders") {
-                if (v === false || v === "none") {
-                    border = null;
-                } else if (isObject(v)) {
-                    const all = isObject(v.all) ? v.all : v;
-                    if (typeof all.color === "string") border = all.color;
-                    if (typeof all.width === "number") borderWidth = all.width;
-                }
-                continue;
-            }
-            if (k !== "text") r[k] = v;
-        }
+        for (const [k, v] of Object.entries(layer)) if (k !== "text" && k !== "borders") r[k] = v;
     }
 
     const fill = r.fill;
@@ -153,7 +235,9 @@ export function resolveCell(
         anchor,
         fontSize: typeof r.fontSize === "number" ? r.fontSize : Number(r.fontSize) || DEFAULT_FONT_SIZE,
         fontFamily: typeof r.fontFamily === "string" ? r.fontFamily : null,
-        border,
-        borderWidth,
+        letterSpacing: typeof r.letterSpacing === "number" ? r.letterSpacing : 0,
+        caps: r.caps === "small" ? "small" : r.caps === "all" || r.caps === "upper" ? "all" : "none",
+        padding: cellPadding(r.padding),
+        borders: cellBorders(layers, edges),
     };
 }

@@ -3,7 +3,8 @@ import type { CSSProperties } from "react";
 import { Table } from "@particle-academy/react-fancy";
 import type { TableColumn, TableElement, TableRow } from "../../types";
 import { tableCells, unreadableTableRows } from "../../utils/table-rows";
-import { resolveCell, type CellLook } from "../../utils/table-style";
+import { cellSpans, resolveCell, rowHeight, type CellLook, type CellRule } from "../../utils/table-style";
+import { letterCss } from "../../utils/text-box";
 import { useSlideContext } from "../../components/Slide/slide-context";
 
 /**
@@ -44,6 +45,13 @@ export default function TableHost({ element }: { element: TableElement }) {
     // way text is. Outside a Slide there is nothing to scale against.
     const scale = context ? context.slideWidthPx / (context.theme.slideWidth ?? 1920) : 1;
     const widths = columnWidths(columns);
+    const cellRows = rows.map((row) => tableCells(row, columns));
+    const spans = cellSpans(cellRows, columns);
+    const last = { col: columns.length - 1, row: rows.length - 1 };
+    const height = (row: unknown, header: boolean) => {
+        const h = rowHeight(element, row, header);
+        return h === undefined ? undefined : { height: `${h * scale}px` };
+    };
 
     return (
         // Fits its frame; never a scroll box. A scroll box clipped the last row
@@ -52,10 +60,10 @@ export default function TableHost({ element }: { element: TableElement }) {
             <Table className="w-full">
                 {hasHeader && (
                     <Table.Head>
-                        <Table.Row>
+                        <Table.Row style={height(undefined, true)}>
                             {columns.map((c, i) => (
                                 // `label ?? key`, as dark-slide's writer resolves it.
-                                <Table.Cell key={c.key} header style={cellCss(resolveCell(element, theme, c, null, { header: true }), scale, widths[i], theme?.fonts?.body)}>
+                                <Table.Cell key={c.key} header style={cellCss(resolveCell(element, theme, c, null, { header: true }, { left: i === 0, right: i === last.col, top: true, bottom: rows.length === 0 }), scale, widths[i], theme?.fonts?.body)}>
                                     {c.label ?? c.key}
                                 </Table.Cell>
                             ))}
@@ -64,13 +72,32 @@ export default function TableHost({ element }: { element: TableElement }) {
                 )}
                 <Table.Body>
                     {rows.map((row, r) => {
-                        const cells = tableCells(row, columns);
+                        const cells = cellRows[r]!;
                         return (
-                            <Table.Row key={r}>
+                            <Table.Row key={r} style={height(row, false)}>
                                 {columns.map((c, i) => {
-                                    const look = resolveCell(element, theme, c, cells[c.key], { header: false, bodyIndex: r, row: Array.isArray(row) ? undefined : row });
+                                    const span = spans[r]![i];
+                                    if (!span) return null;
+                                    const look = resolveCell(
+                                        element,
+                                        theme,
+                                        c,
+                                        cells[c.key],
+                                        { header: false, bodyIndex: r, row: Array.isArray(row) ? undefined : row },
+                                        {
+                                            left: i === 0,
+                                            right: i + span.colSpan - 1 === last.col,
+                                            top: r === 0 && !hasHeader,
+                                            bottom: r + span.rowSpan - 1 === last.row,
+                                        },
+                                    );
                                     return (
-                                        <Table.Cell key={c.key} style={cellCss(look, scale, hasHeader ? undefined : widths[i], theme?.fonts?.body)}>
+                                        <Table.Cell
+                                            key={c.key}
+                                            colSpan={span.colSpan > 1 ? span.colSpan : undefined}
+                                            rowSpan={span.rowSpan > 1 ? span.rowSpan : undefined}
+                                            style={cellCss(look, scale, hasHeader || span.colSpan > 1 ? undefined : widths[i], theme?.fonts?.body)}
+                                        >
                                             {look.text}
                                         </Table.Cell>
                                     );
@@ -102,7 +129,14 @@ function columnWidths(columns: TableColumn[]): (string | undefined)[] {
 }
 
 function cellCss(look: CellLook, scale: number, width?: string, bodyFont?: string): CSSProperties {
-    const border = look.border === null ? "none" : `${Math.max(1, look.borderWidth * scale)}px solid ${look.border}`;
+    const line = (rule: CellRule | null) =>
+        rule === null
+            ? "none"
+            : `${Math.max(1, rule.width * scale)}px ${rule.style === "dash" ? "dashed" : rule.style === "dot" ? "dotted" : "solid"} ${rule.color}`;
+    const { left, right, top, bottom } = look.borders;
+    // PowerPoint's default cell insets: 7.2pt / 3.6pt = 19.2 / 9.6 design px.
+    const pad = { left: 19.2, right: 19.2, top: 9.6, bottom: 9.6, ...look.padding };
+    const px = (v: number) => `${v * scale}px`;
     return {
         backgroundColor: look.fill ?? "transparent",
         color: look.color,
@@ -114,9 +148,12 @@ function cellCss(look: CellLook, scale: number, width?: string, bodyFont?: strin
         fontSize: `${look.fontSize * scale}px`,
         lineHeight: 1.25,
         fontFamily: fontStack(look.fontFamily ?? bodyFont),
-        // PowerPoint's default cell insets: 7.2pt / 3.6pt = 19.2 / 9.6 design px.
-        padding: `${9.6 * scale}px ${19.2 * scale}px`,
-        border,
+        ...letterCss(look, scale),
+        padding: `${px(pad.top)} ${px(pad.right)} ${px(pad.bottom)} ${px(pad.left)}`,
+        borderLeft: line(left),
+        borderRight: line(right),
+        borderTop: line(top),
+        borderBottom: line(bottom),
         width,
     };
 }

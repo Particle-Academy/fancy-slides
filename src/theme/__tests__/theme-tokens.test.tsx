@@ -144,6 +144,7 @@ const DATA_FILES: Record<string, string> = {
     "theme/default-theme.ts": "deck themes: saved and exported",
     "utils/chart-presets.ts": "series colours written into the deck",
     "utils/table-style.ts": "table defaults, matched to dark-slide's export",
+    "utils/text-box.ts": "text box defaults, matched to dark-slide's export",
 };
 
 /** Single literals the interface keeps, and why. Removed before the scan. */

@@ -3,6 +3,7 @@ import { Button, Card, ColorPicker, Heading, Input, Select, Separator, Slider, S
 import type { ElementAnimation, Slide as SlideData, SlideBackground, SlideElement, SlideLayout, SlideTransition, TextElement, TextStyle, ImageElement, ShapeElement, CodeElement, ChartElement, TableElement, EmbedElement } from "../../types";
 import { chartModelFromOption, chartOptionFromModel, chartColorAt, type ChartKind, type ChartModel } from "../../utils/chart-presets";
 import { collectBuilds } from "../../utils/builds";
+import { safeHref } from "../../utils/safe-href";
 import { tableRowsAsRecords } from "../../utils/table-rows";
 import { CodeInput } from "./CodeInput";
 
@@ -366,6 +367,7 @@ function buildLabel(element: SlideElement): string {
         const text = element.content.replace(/\s+/g, " ").trim();
         return text ? (text.length > 28 ? `${text.slice(0, 28)}…` : text) : "Text";
     }
+    if (element.type === "shape" && element.content?.trim()) return element.content.trim().slice(0, 28);
     return `${element.type} #${element.id.slice(-6)}`;
 }
 
@@ -400,6 +402,11 @@ function LayoutSection({ element, onPatch, siblings }: { element: SlideElement; 
             <Text size="xs" className="!text-[color:var(--fancy-text-muted,var(--color-zinc-500))]">
                 Makes the whole element a click target in the viewer (opens a new tab) and exports as a pptx hyperlink. For links inside text, use markdown <code>[label](url)</code>.
             </Text>
+            {element.href && !safeHref(element.href) && (
+                <Text size="xs" role="alert" className="!text-[color:var(--fancy-p-danger-600,var(--color-red-600))] dark:!text-[color:var(--fancy-p-danger-400,var(--color-red-400))]">
+                    This address is not used as a link. Use http, https, mailto, tel, or an address without a scheme.
+                </Text>
+            )}
         </div>
     );
 }
@@ -551,23 +558,42 @@ function StyleSection({ element, onPatch }: { element: SlideElement; onPatch: (p
     }
 }
 
+const TEXT_FORMATS = [
+    { value: "markdown", label: "Markdown" },
+    { value: "plain", label: "Plain" },
+    { value: "html", label: "HTML" },
+];
+
 function TextStyleControls({ element, onPatch }: { element: TextElement; onPatch: (p: Partial<TextElement>) => void }) {
-    const setStyle = (next: Partial<TextStyle>) => onPatch({ style: { ...element.style, ...next } } as Partial<TextElement>);
-    const s = element.style ?? {};
     return (
         <div className="space-y-3">
             <Textarea label="Content" value={element.content} onValueChange={(v) => onPatch({ content: v })} rows={4} autoResize />
-            <Select
-                label="Format"
-                list={[
-                    { value: "markdown", label: "Markdown" },
-                    { value: "plain", label: "Plain" },
-                    { value: "html", label: "HTML" },
-                ]}
-                value={element.format ?? "markdown"}
-                onValueChange={(v) => onPatch({ format: v as TextElement["format"] })}
-            />
+            <Select label="Format" list={TEXT_FORMATS} value={element.format ?? "markdown"} onValueChange={(v) => onPatch({ format: v as TextElement["format"] })} />
             <Separator />
+            <TypographyControls style={element.style} onChange={(style) => onPatch({ style })} />
+        </div>
+    );
+}
+
+/**
+ * The typography of a text element or of a shape's label. Each change hands back
+ * the whole style, so the keys that have no control here are kept.
+ */
+function TypographyControls({
+    style: s = {},
+    onChange,
+    align = "left",
+    verticalAlign = "top",
+}: {
+    style?: TextStyle;
+    onChange: (style: TextStyle) => void;
+    /** What an unset alignment means for this kind of element. */
+    align?: NonNullable<TextStyle["align"]>;
+    verticalAlign?: NonNullable<TextStyle["verticalAlign"]>;
+}) {
+    const setStyle = (next: Partial<TextStyle>) => onChange({ ...s, ...next });
+    return (
+        <>
             <Input label="Font size" type="number" value={String(s.fontSize ?? 28)} onChange={(e) => setStyle({ fontSize: parseFloat(e.target.value) || 28 })} />
             <Select
                 label="Weight"
@@ -588,7 +614,7 @@ function TextStyleControls({ element, onPatch }: { element: TextElement; onPatch
                     { value: "right", label: "Right" },
                     { value: "justify", label: "Justify" },
                 ]}
-                value={s.align ?? "left"}
+                value={s.align ?? align}
                 onValueChange={(v) => setStyle({ align: v as TextStyle["align"] })}
             />
             <Select
@@ -598,16 +624,16 @@ function TextStyleControls({ element, onPatch }: { element: TextElement; onPatch
                     { value: "middle", label: "Middle" },
                     { value: "bottom", label: "Bottom" },
                 ]}
-                value={s.verticalAlign ?? "top"}
+                value={s.verticalAlign ?? verticalAlign}
                 onValueChange={(v) => setStyle({ verticalAlign: v as TextStyle["verticalAlign"] })}
             />
-            <Input label="Line height" type="number" value={String(s.lineHeight ?? 1.4)} onChange={(e) => setStyle({ lineHeight: parseFloat(e.target.value) || 1.4 })} />
+            <Input label="Line height" type="number" value={String(s.lineHeight ?? 1.2)} onChange={(e) => setStyle({ lineHeight: parseFloat(e.target.value) || 1.2 })} />
             <div className="flex gap-4">
                 <Switch label="Italic" checked={!!s.italic} onCheckedChange={(v) => setStyle({ italic: v })} />
                 <Switch label="Underline" checked={!!s.underline} onCheckedChange={(v) => setStyle({ underline: v })} />
             </div>
             <FieldLabel label="Color"><ColorPicker value={s.color ?? "#0f172a"} onChange={(c) => setStyle({ color: c })} /></FieldLabel>
-        </div>
+        </>
     );
 }
 
@@ -703,6 +729,14 @@ function ShapeStyleControls({ element, onPatch }: { element: ShapeElement; onPat
             <Switch label="Dashed stroke" checked={!!element.dashed} onCheckedChange={(v) => onPatch({ dashed: v })} />
             {(element.shape === "rounded-rect" || element.shape === "rect") && (
                 <Slider label="Corner radius" value={element.radius ?? 0} onValueChange={(v) => onPatch({ radius: Number(v) })} min={0} max={40} />
+            )}
+            <Separator />
+            <Textarea label="Label" value={element.content ?? ""} onValueChange={(v) => onPatch({ content: v })} rows={2} autoResize />
+            {element.content && (
+                <>
+                    <Select label="Label format" list={TEXT_FORMATS} value={element.format ?? "plain"} onValueChange={(v) => onPatch({ format: v as ShapeElement["format"] })} />
+                    <TypographyControls style={element.style} onChange={(style) => onPatch({ style })} align="center" verticalAlign="middle" />
+                </>
             )}
         </div>
     );
