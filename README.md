@@ -131,7 +131,7 @@ the way PowerPoint/Keynote builds work:
 element.animation = {
     effect: "fly-in",      // "fade" | "fly-in" | "zoom" | "wipe"
     trigger: "on-click",   // "on-click" (new step) | "with-prev" | "after-prev"
-    direction: "left",     // for fly-in / wipe
+    direction: "left",     // for fly-in / wipe: the side it comes from
     duration: 500,         // ms
     delay: 0,              // ms
     order: 0,              // build order, ascending; ties broken by element index

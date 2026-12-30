@@ -136,7 +136,12 @@ export interface ElementAnimation {
     effect: AnimationEffect;
     /** When the build fires relative to its neighbours. Default `"on-click"`. */
     trigger?: AnimationTrigger;
-    /** Direction for `fly-in` / `wipe`. Default `"left"`. */
+    /**
+     * For `fly-in` and `wipe`.
+     * The side it comes from: `left` = from the left edge, `right` = from the
+     * right edge, `up` = from the bottom edge moving up, `down` = from the top
+     * edge moving down. Default: `left`.
+     */
     direction?: "left" | "right" | "up" | "down";
     /** Effect duration in ms. Default `500`. */
     duration?: number;
@@ -401,7 +406,13 @@ export interface SlideTransition {
     kind: TransitionKind;
     /** Duration in ms. */
     duration?: number;
-    /** Direction for `slide` transitions. */
+    /**
+     * For `slide` transitions.
+     * The side it comes from: `left` = from the left edge, `right` = from the
+     * right edge, `up` = from the bottom edge moving up, `down` = from the top
+     * edge moving down. Default: `right` going forward, `left` going
+     * back.
+     */
     direction?: "left" | "right" | "up" | "down";
 }
 

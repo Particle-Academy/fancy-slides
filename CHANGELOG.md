@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **The notes on `direction` in the types say what each value means,** for builds and for slide transitions: `left` comes from the left edge, `right` from the right edge, `up` from the bottom edge moving up, `down` from the top edge moving down. **Nothing to do:** only the notes changed.
+
 ## [0.28.0] - 2026-12-30
 
 ### Security
