@@ -81,106 +81,137 @@ function readCookie(name: string): string | undefined {
  */
 export function useDeckSync(options: UseDeckSyncOptions): DeckSyncApi {
     const { initial, debounceMs = 600, transport, persistUrl, csrfHeader = "X-XSRF-TOKEN", csrfToken, onOp } = options;
-
-    const [deck, setDeckState] = useState<Deck>(initial);
+    const [deck, setDocumentState] = useState<Deck>(initial);
     const [status, setStatus] = useState<DeckSyncStatus>("idle");
-
-    // Latest deck, persist timer, and an "agent-active" decay timer — in refs so
-    // callbacks stay stable and the persist always sees the freshest deck.
-    const deckRef = useRef(deck);
-    deckRef.current = deck;
+    const documentRef = useRef(initial);
     const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const agentTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-    // Stable refs to the option callbacks so the effect/handlers don't churn.
+    const pending = useRef(false);
+    const saving = useRef(false);
+    const failed = useRef(false);
+    const agentActive = useRef(false);
+    const mounted = useRef(true);
     const cfg = useRef({ transport, persistUrl, csrfHeader, csrfToken, onOp });
     cfg.current = { transport, persistUrl, csrfHeader, csrfToken, onOp };
 
-    const doPersist = useCallback(async () => {
-        const { transport: t, persistUrl: url, csrfHeader: header, csrfToken: token } = cfg.current;
-        const current = deckRef.current;
-        setStatus("saving");
-        try {
-            if (t?.persist) {
-                await t.persist(current);
-            } else if (url) {
-                const xsrf = token ?? readCookie("XSRF-TOKEN");
-                const res = await fetch(url, {
-                    method: "PUT",
-                    credentials: "same-origin",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Accept: "application/json",
-                        ...(xsrf ? { [header]: xsrf } : {}),
-                    },
-                    body: JSON.stringify({ deck: current }),
-                });
-                if (!res.ok) throw new Error(`persist failed: ${res.status}`);
-            }
-            // Don't clobber an "agent-active" badge that arrived mid-save.
-            setStatus((s) => (s === "agent-active" ? s : "idle"));
-        } catch {
-            setStatus("error");
-        }
+    const updateStatus = useCallback(() => {
+        if (!mounted.current) return;
+        setStatus(failed.current ? "error" : agentActive.current ? "agent-active" : saving.current || pending.current ? "saving" : "idle");
     }, []);
 
+    // One drain owns the transport until it settles. Pending edits coalesce into
+    // the latest snapshot; a live debounce still waits for its normal deadline.
+    const doPersist = useCallback(async () => {
+        if (saving.current || !pending.current || saveTimer.current !== undefined) return;
+        saving.current = true;
+        try {
+            while (pending.current && saveTimer.current === undefined) {
+                pending.current = false;
+                failed.current = false;
+                updateStatus();
+                const current = documentRef.current;
+                const { transport: t, persistUrl: url, csrfHeader: header, csrfToken: token } = cfg.current;
+                try {
+                    if (t?.persist) {
+                        await t.persist(current);
+                    } else if (url) {
+                        const xsrf = token ?? readCookie("XSRF-TOKEN");
+                        const res = await fetch(url, {
+                            method: "PUT",
+                            credentials: "same-origin",
+                            headers: {
+                                "Content-Type": "application/json",
+                                Accept: "application/json",
+                                ...(xsrf ? { [header]: xsrf } : {}),
+                            },
+                            body: JSON.stringify({ deck: current }),
+                        });
+                        if (!res.ok) throw new Error(`persist failed: ${res.status}`);
+                    }
+                } catch {
+                    // The failed snapshot is consumed. Only a later edit or explicit
+                    // flush can queue another attempt; there is no automatic retry.
+                    failed.current = true;
+                }
+                updateStatus();
+            }
+        } finally {
+            saving.current = false;
+            updateStatus();
+        }
+    }, [updateStatus]);
+
     const schedule = useCallback(() => {
-        setStatus((s) => (s === "agent-active" ? s : "saving"));
+        pending.current = true;
+        failed.current = false;
         clearTimeout(saveTimer.current);
-        saveTimer.current = setTimeout(() => void doPersist(), debounceMs);
-    }, [debounceMs, doPersist]);
+        saveTimer.current = setTimeout(() => {
+            saveTimer.current = undefined;
+            void doPersist();
+        }, debounceMs);
+        updateStatus();
+    }, [debounceMs, doPersist, updateStatus]);
 
     const flush = useCallback(() => {
         clearTimeout(saveTimer.current);
+        saveTimer.current = undefined;
+        pending.current = true;
+        failed.current = false;
+        updateStatus();
         void doPersist();
-    }, [doPersist]);
+    }, [doPersist, updateStatus]);
 
-    const applyOp = useCallback(
-        (op: DeckOp) => {
-            setDeckState((d) => reduce(d, op));
-            cfg.current.onOp?.(op, "local");
-            schedule();
-        },
-        [schedule],
-    );
+    const applyOp = useCallback((op: DeckOp) => {
+        const next = reduce(documentRef.current, op);
+        documentRef.current = next;
+        setDocumentState(next);
+        cfg.current.onOp?.(op, "local");
+        schedule();
+    }, [schedule]);
 
-    const setDeck = useCallback(
-        (next: Deck) => {
-            setDeckState(next);
-            schedule();
-        },
-        [schedule],
-    );
+    const setDeck = useCallback((next: Deck) => {
+        documentRef.current = next;
+        setDocumentState(next);
+        schedule();
+    }, [schedule]);
 
-    // Subscribe to the remote op channel: apply incoming ops + flag agent activity.
     useEffect(() => {
         const t = cfg.current.transport;
         if (!t?.subscribe) return;
         const unsub = t.subscribe((op) => {
-            setDeckState((d) => reduce(d, op));
+            const next = reduce(documentRef.current, op);
+            documentRef.current = next;
+            setDocumentState(next);
             cfg.current.onOp?.(op, "remote");
+            agentActive.current = true;
             setStatus("agent-active");
             clearTimeout(agentTimer.current);
-            agentTimer.current = setTimeout(() => setStatus("idle"), 1500);
+            agentTimer.current = setTimeout(() => {
+                agentTimer.current = undefined;
+                agentActive.current = false;
+                updateStatus();
+            }, 1500);
         });
-        return () => {
-            unsub?.();
-        };
-        // transport identity is captured via cfg.current; resubscribe only when the
-        // transport reference itself changes.
+        return () => { unsub?.(); };
+        // Resubscribe when the transport changes; the callbacks use current options.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [transport]);
+    }, [transport, updateStatus]);
 
-    // Flush any pending save on unmount.
     useEffect(() => {
+        mounted.current = true;
+        updateStatus();
         return () => {
-            if (saveTimer.current) {
-                clearTimeout(saveTimer.current);
-                void doPersist();
-            }
+            mounted.current = false;
+            clearTimeout(saveTimer.current);
+            saveTimer.current = undefined;
             clearTimeout(agentTimer.current);
+            agentTimer.current = undefined;
+            agentActive.current = false;
+            // Pending work survives unmount and waits behind an in-flight request.
+            // A completed timer/flush has no pending work and must not write again.
+            if (pending.current) void doPersist();
         };
-    }, [doPersist]);
+    }, [doPersist, updateStatus]);
 
     return { deck, applyOp, setDeck, status, flush };
 }

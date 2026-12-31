@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Slow saves no longer let an older presentation overwrite newer edits.
+  `useDeckSync` sends one full save at a time and coalesces waiting edits into
+  the latest snapshot. The status accounts for queued work, and unmount saves
+  only waiting edits, including those behind an active request. Completed
+  debounce/flush writes are not repeated on unmount. Failed snapshots are not
+  retried automatically. Nothing to change in consumer code.
+
 ## [0.28.1] - 2026-12-30
 
 ### Fixed
