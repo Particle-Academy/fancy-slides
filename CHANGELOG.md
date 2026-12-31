@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.28.2] - 2026-12-31
+
 ### Fixed
 
 - Presentation edits could be lost when a slower, older save finished after a
