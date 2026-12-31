@@ -12,7 +12,9 @@ export type DeckSyncStatus = "idle" | "saving" | "agent-active" | "error";
  */
 export interface DeckSyncTransport {
     /**
-     * Persist the full deck. Reject to surface the `"error"` status. **Optional**
+     * Persist the full deck. Reject to surface the `"error"` status.
+     * Must resolve or reject when the write finishes: an unsettled promise blocks
+     * later saves. Give your request its own time limit. **Optional**
      * — omit it (provide only `subscribe`) and the built-in `persistUrl` PUT is
      * used instead, so a Laravel/Echo consumer drops to a one-line `subscribe`.
      */
@@ -129,8 +131,8 @@ export function useDeckSync(options: UseDeckSyncOptions): DeckSyncApi {
                         if (!res.ok) throw new Error(`persist failed: ${res.status}`);
                     }
                 } catch {
-                    // The failed snapshot is consumed. Only a later edit or explicit
-                    // flush can queue another attempt; there is no automatic retry.
+                    // No automatic retry while mounted. A later edit, explicit flush or the single
+                    // cleanup retry can queue the latest snapshot again.
                     failed.current = true;
                 }
                 updateStatus();
@@ -207,8 +209,11 @@ export function useDeckSync(options: UseDeckSyncOptions): DeckSyncApi {
             clearTimeout(agentTimer.current);
             agentTimer.current = undefined;
             agentActive.current = false;
+            // Retry an already failed last save once when leaving, without creating
+            // another snapshot when newer work is already queued.
+            if (failed.current && !pending.current) pending.current = true;
             // Pending work survives unmount and waits behind an in-flight request.
-            // A completed timer/flush has no pending work and must not write again.
+            // A completed successful write must not be sent again.
             if (pending.current) void doPersist();
         };
     }, [doPersist, updateStatus]);

@@ -169,7 +169,7 @@ describe.each([false, true])("serialized saves (StrictMode=%s)", (strict) => {
     expect(api.status).toBe("idle");
   });
 
-  it("keeps a failed save in error without an automatic or unmount retry", async () => {
+  it.each([false, true])("keeps a failed save in error while mounted and retries once on unmount (retry fails=%s)", async (retryFails) => {
     const persist = pendingPersist();
     await mount({ transport: { persist } });
     await change("first");
@@ -179,7 +179,11 @@ describe.each([false, true])("serialized saves (StrictMode=%s)", (strict) => {
     await tick(5000);
     expect(persist).toHaveBeenCalledTimes(1);
     await unmount();
-    expect(persist).toHaveBeenCalledTimes(1);
+    expect(persist).toHaveBeenCalledTimes(2);
+    expect(valueOf(persist.mock.calls[1][0])).toBe("first");
+    await finish(1, retryFails);
+    await tick(5000);
+    expect(persist).toHaveBeenCalledTimes(2);
   });
 
   it("still saves a newer queued edit after the in-flight save fails", async () => {
