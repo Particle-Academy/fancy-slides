@@ -13,6 +13,12 @@
   schemes with an HTTP(S) destination if the element should remain clickable.
   No dependency or platform minimum changes.
 
+### Changed
+
+- Tests use the main line's local React harness instead of Testing Library,
+  with the same cases and assertions. **Consumer action:** none; runtime code,
+  dependency floors and behavior are unchanged by this tooling update.
+
 ## [0.15.5] — 2026-07-29
 
 ### Fixed
