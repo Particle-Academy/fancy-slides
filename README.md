@@ -19,6 +19,12 @@ npm install @particle-academy/fancy-echarts   # ChartElement
 npm install @particle-academy/fancy-code      # CodeElement
 ```
 
+Whole-element `href` values are checked before becoming viewer links. HTTP,
+HTTPS, mailto, tel and addresses without a scheme are supported; leading spaces,
+control characters and other schemes leave the element visible without a link.
+Editing never follows whole-element links. Keep uploaded/agent-authored decks
+on the latest security patch for this supported maintenance line.
+
 ## Quickstart — viewer
 
 ```tsx

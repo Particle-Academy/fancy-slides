@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.15.6] — 2027-01-01
+
+### Security
+
+- Whole-element links from a deck now use the main line's address policy,
+  including on React 18. Refused links leave their visible content in place;
+  editing and supported web, mail, telephone and relative links are unchanged.
+  **Consumer action:** update to this maintenance release. Replace unsupported
+  schemes with an HTTP(S) destination if the element should remain clickable.
+  No dependency or platform minimum changes.
+
 ## [0.15.5] — 2026-07-29
 
 ### Fixed
