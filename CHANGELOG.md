@@ -2,7 +2,9 @@
 
 ## [Unreleased]
 
-## [0.15.6] — 2027-01-01
+## [0.15.7] — 2027-01-01
+
+0.15.6 was never published.
 
 ### Security
 
