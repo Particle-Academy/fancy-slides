@@ -24,7 +24,6 @@
   },
   "files": [
     "dist",
-    "docs",
     "README.md",
     "CHANGELOG.md",
     "AGENTS.md"

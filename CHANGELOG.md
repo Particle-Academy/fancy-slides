@@ -18,6 +18,8 @@
 - Tests use the main line's local React harness instead of Testing Library,
   with the same cases and assertions. **Consumer action:** none; runtime code,
   dependency floors and behavior are unchanged by this tooling update.
+- The package no longer lists a `docs` folder that it never contained, and the
+  README no longer points to it. **Consumer action:** none.
 
 ## [0.15.5] — 2026-07-29
 

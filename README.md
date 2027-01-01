@@ -107,8 +107,6 @@ exposes MCP tools (`deck_add_slide`, `slide_add_element`,
 `slide_set_layout`, `deck_apply_theme`, …) so agents drive the deck via the
 same operations a human would.
 
-See `docs/human-plus.md` for the full contract.
-
 ## Element types
 
 | Type     | Renders via                                | Notes |
